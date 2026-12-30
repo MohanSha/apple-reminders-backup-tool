@@ -64,7 +64,7 @@ If you'd rather not allow a downloaded app, [build it yourself](#build-it-yourse
 - Back up with one click, and look through or search earlier backups
 - Restore the lists you choose, after seeing what would be added
 - Automatic backups: every week, or daily, monthly or a custom interval, even when the app is closed
-- A notification if an automatic backup fails (from version 1.1.0)
+- A notification if an automatic backup fails
 - In Settings: light, dark or system appearance, backup folder, schedule, how many backups to keep, completed reminders and password blanking
 
 The app keeps the newest 10 backups and **permanently deletes** older ones after each new backup. Change the number in Settings.

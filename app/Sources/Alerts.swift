@@ -39,6 +39,7 @@ enum Alerts {
     do {
       try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
       d.set(Date.now, forKey: sentKey)
+      await wait(center, seconds: 10) { $0 }
     } catch { return }  // Tried again in an hour.
   }
 
@@ -48,9 +49,14 @@ enum Alerts {
     guard d.object(forKey: sentKey) != nil else { return }
     d.removeObject(forKey: sentKey)
     center.removeDeliveredNotifications(withIdentifiers: [id])
-    // macOS removes it in the background. The hourly check quits straight after this, so wait until it's gone.
-    for _ in 0..<20 {
-      guard await center.deliveredNotifications().contains(where: { $0.request.identifier == id }) else { return }
+    await wait(center, seconds: 2) { !$0 }
+  }
+
+  /// macOS shows and removes notifications in the background. The hourly check quits right afterwards, so let it finish.
+  private static func wait(_ center: UNUserNotificationCenter, seconds: Int, until done: (_ isShowing: Bool) -> Bool) async {
+    for _ in 0..<(seconds * 10) {
+      let isShowing = await center.deliveredNotifications().contains { $0.request.identifier == id }
+      if done(isShowing) { return }
       try? await Task.sleep(for: .milliseconds(100))
     }
   }

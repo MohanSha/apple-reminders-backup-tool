@@ -32,6 +32,10 @@ lipo -create "${parts[@]}" -output "$app/Contents/MacOS/RemindersBackup"; rm "${
 # Signed for this Mac only. Sharing the app needs an Apple Developer certificate.
 codesign --force --sign - "$app"
 echo "Built $app"
+if [ "$out" = build/testing ]; then
+  # macOS only lets apps it knows about send notifications, and takes a while to notice a new build by itself.
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+fi
 if [ "$out" = build/release ]; then
   zip="$out/Reminders-Backup-$(plutil -extract CFBundleShortVersionString raw Info.plist).zip"
   rm -f "$zip"; ditto -c -k --norsrc --keepParent "$app" "$zip"
