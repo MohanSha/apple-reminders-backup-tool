@@ -5,6 +5,7 @@ Two standalone Swift scripts using EventKit, and a shell script that ties them t
 - `scripts/export-reminders.swift`: Reminders to JSON, CSV and .ics. Open reminders only, unless `--include-completed`.
 - `scripts/restore-reminders.swift`: JSON to Reminders
 - `scripts/backup.sh`: export to a folder the user names, check it, then optionally delete older backups
+- `app/`: the SwiftUI Mac app. `Engine.swift` is the only file that touches Reminders, and `Files.swift` the only one that writes backups. `build.sh` builds it without Xcode.
 - `examples/sample-backup.json`: made-up data for tests
 
 This project holds code only. Backups are saved outside it.
@@ -31,6 +32,23 @@ T=$(mktemp -d) && scripts/backup.sh "$T" && swift scripts/restore-reminders.swif
 - Both restore commands build each reminder in memory and compare it with the backup, so they must print `Check against backup: OK`.
 - Also test `backup.sh` with: a path with spaces, a relative path, a missing parent folder, two runs on one day, `--keep`, a much larger last backup, and extra files in an old backup.
 - For a real round trip (only with the user's OK): create a uniquely named list, export with `--out`, delete that list by its ID, restore with `--file` and `--list`, and compare. Export before and after to show the real lists didn't change.
+
+### The app
+
+The app and the scripts have separate code for the same format, so change both together.
+
+```bash
+app/build.sh --testing
+X="app/build/testing/Reminders Backup.app/Contents/MacOS/RemindersBackup"
+"$X" --engine-test "$(mktemp -d)"                     # Two real backups, a prune and restore previews
+"$X" --demo overview dark shot.png                    # Made-up data. Also: backup, restore, welcome, settings; light
+```
+
+- Compare the `--engine-test` backup with `export-reminders.swift --include-completed`. Lists and reminders must be identical.
+- Check every screen in light and dark. Use system colors and text styles. List colors are the only custom ones.
+- `--live <folder> <picture>` runs a real backup through the interface. Its picture shows real data, so never commit it.
+- Pictures in `docs/` come from `--demo`.
+- Target macOS 14. Don't use newer APIs without an availability check.
 
 ## JSON format
 

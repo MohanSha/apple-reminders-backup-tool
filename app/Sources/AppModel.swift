@@ -1,0 +1,179 @@
+import AppKit
+import EventKit
+import Observation
+
+/// Applies to every window, sheet, menu and panel. "System" follows the Mac's own setting.
+enum Appearance: String, CaseIterable, Identifiable {
+  case system, light, dark
+
+  var id: Self { self }
+  var title: String { rawValue.capitalized }
+  static var saved: Appearance { UserDefaults.standard.string(forKey: "appearance").flatMap(Self.init) ?? .system }
+
+  @MainActor func apply() {
+    NSApp.appearance = switch self {
+    case .system: nil
+    case .light: NSAppearance(named: .aqua)
+    case .dark: NSAppearance(named: .darkAqua)
+    }
+  }
+}
+
+@MainActor @Observable
+final class AppModel {
+  enum Access { case unknown, granted, denied }
+  enum Selection: Hashable { case overview, backup(String) }
+
+  var access: Access = .unknown
+  var folder: URL? { didSet { UserDefaults.standard.set(folder?.path, forKey: "folder") } }
+  var appearance: Appearance {
+    didSet {
+      UserDefaults.standard.set(appearance.rawValue, forKey: "appearance")
+      appearance.apply()
+    }
+  }
+  var keep: Int { didSet { UserDefaults.standard.set(keep, forKey: "keep") } }  // 0 keeps all.
+  var includeCompleted: Bool { didSet { UserDefaults.standard.set(includeCompleted, forKey: "includeCompleted") } }
+  var blankPasswords: Bool { didSet { UserDefaults.standard.set(blankPasswords, forKey: "blankPasswords") } }
+
+  private(set) var backups: [Backup] = []
+  private(set) var folderMissing = false
+  private(set) var isBackingUp = false
+  /// Goes up after each backup, so the ring can celebrate it.
+  private(set) var completedRuns = 0
+  var selection: Selection? = .overview
+  var selectedList: String?
+  var restoring: Backup?
+  var errorMessage: String?
+  /// Set when a new backup is much smaller than the last, until the user decides.
+  var smallBackup: (document: BackupDocument, before: Int)?
+
+  @ObservationIgnored let engine = Engine()
+  @ObservationIgnored var demo = false
+
+  init() {
+    let d = UserDefaults.standard
+    folder = d.string(forKey: "folder").map { URL(fileURLWithPath: $0) }
+    appearance = .saved
+    keep = d.integer(forKey: "keep")
+    includeCompleted = d.bool(forKey: "includeCompleted")
+    blankPasswords = d.object(forKey: "blankPasswords") as? Bool ?? true
+    checkAccess()
+  }
+
+  var isReady: Bool { access == .granted && folder != nil }
+  var canBackUp: Bool { isReady && !isBackingUp && !folderMissing }
+  var latest: Backup? { backups.first }
+  var selectedBackup: Backup? {
+    guard case .backup(let id) = selection else { return nil }
+    return backups.first { $0.id == id }
+  }
+
+  func checkAccess() {
+    switch EKEventStore.authorizationStatus(for: .reminder) {
+    case .fullAccess: access = .granted
+    case .denied, .restricted, .writeOnly: access = .denied
+    default: access = .unknown
+    }
+  }
+
+  func requestAccess() async {
+    if access == .denied {
+      NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders")!)
+      return
+    }
+    access = await engine.requestAccess() ? .granted : .denied
+  }
+
+  func chooseFolder() {
+    let p = NSOpenPanel()
+    p.canChooseFiles = false
+    p.canChooseDirectories = true
+    p.canCreateDirectories = true
+    p.prompt = "Choose"
+    p.message = "Choose where to save your backups."
+    p.directoryURL = folder
+    guard p.runModal() == .OK, let url = p.url else { return }
+    folder = url
+    selection = .overview
+    Task { await reload() }
+  }
+
+  func reload() async {
+    guard !demo else { return }
+    checkAccess()
+    guard let folder else { return }
+    let known = backups
+    let (found, missing) = await Task.detached { (Files.backups(in: folder, known: known), !Files.isFolder(folder)) }.value
+    guard !demo, folder == self.folder else { return }  // The folder changed while this was reading.
+    folderMissing = missing
+    backups = found
+    if case .backup(let id) = selection, !found.contains(where: { $0.id == id }) { selection = .overview }
+  }
+
+  // MARK: Backing up
+
+  func backUp() async {
+    guard canBackUp, !demo else { return }
+    isBackingUp = true
+    defer { isBackingUp = false }
+    let doc = await engine.snapshot(includeCompleted: includeCompleted, blankPasswords: blankPasswords)
+    guard doc.openCount > 0 else {
+      errorMessage = "No open reminders were found, so nothing was saved. Check that Reminders is signed in and has finished syncing."
+      return
+    }
+    if let before = latest?.openCount, doc.openCount * 100 < before * 80 {
+      smallBackup = (doc, before)
+      return
+    }
+    await save(doc)
+  }
+
+  func confirmSmallBackup() async {
+    guard let doc = smallBackup?.document else { return }
+    smallBackup = nil
+    isBackingUp = true
+    defer { isBackingUp = false }
+    await save(doc)
+  }
+
+  private func save(_ doc: BackupDocument) async {
+    guard let folder else { return }
+    let keep = keep
+    do {
+      _ = try await Task.detached {
+        let b = try Files.write(doc, to: folder)
+        if keep > 0 { Files.prune(folder, keep: keep) }
+        return b
+      }.value
+      await reload()
+      completedRuns += 1
+    } catch {
+      errorMessage = error.localizedDescription
+    }
+  }
+
+  // MARK: Managing backups
+
+  func moveToTrash(_ b: Backup) {
+    do {
+      try FileManager.default.trashItem(at: b.url, resultingItemURL: nil)
+      Task { await reload() }
+    } catch {
+      errorMessage = error.localizedDescription
+    }
+  }
+
+  func show(_ url: URL?) {
+    if let url { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+  }
+
+  #if TESTING
+  func loadDemo(_ backups: [Backup], ready: Bool) {
+    demo = true
+    self.backups = backups
+    access = ready ? .granted : .unknown
+    folder = ready ? URL(fileURLWithPath: NSHomeDirectory() + "/Backups/Reminders") : nil
+  }
+  #endif
+}

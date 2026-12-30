@@ -1,6 +1,11 @@
 # Apple Reminders Backup
 
-Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Three small scripts for macOS, with no dependencies beyond Apple's command line tools.
+Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups. No dependencies beyond Apple's command line tools.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
+  <img src="docs/overview-light.png" alt="The app's overview: a ring made of list colors, the time of the last backup and a Back Up Now button" width="820">
+</picture>
 
 - **Local only:** backups are saved where you choose, and the scripts never upload anything
 - **Full detail:** lists, notes, due dates, repeat schedules, priorities and alerts, including location alerts
@@ -16,7 +21,21 @@ git clone https://github.com/MohanSha/apple-reminders-backup-tool.git
 cd apple-reminders-backup-tool
 ```
 
-## Back up
+## Mac app
+
+```bash
+app/build.sh --install
+```
+
+This builds **Reminders Backup** and puts it in your Applications folder. The first time you open it, choose a backup folder and allow access to Reminders.
+
+- Back up with one click, and look through or search earlier backups
+- Restore the lists you choose, after seeing what would be added
+- In Settings: light, dark or system appearance, backup folder, how many backups to keep, completed reminders and password blanking
+
+The app is signed only for the Mac it was built on, so build it yourself instead of passing it on. After you rebuild it, macOS may ask for Reminders access again.
+
+## Back up with the script
 
 Give the folder where backups should be saved:
 
@@ -51,7 +70,7 @@ Backups are not encrypted, so choose a folder only you can open. If the folder i
 
 Use any scheduler that has access to Reminders and to the folder, with the same command. With `cron` or `launchd`, macOS may block access to Reminders, and that setup is untested.
 
-## Restore
+## Restore with the script
 
 Preview first. This changes nothing, and uses the newest backup in the folder:
 
@@ -88,7 +107,7 @@ Apple doesn't give other apps access to everything. These are **not** backed up:
 
 After a restore, created and modified dates and internal IDs are new, and completed reminders lose their repeat rule so they don't start repeating again.
 
-A real restore has been tested with a repeating, timed reminder with notes, priority and an alert. Completed, all-day and location-alert reminders have only been tested in preview.
+A real restore with the script has been tested with a repeating, timed reminder with notes, priority and an alert. Completed, all-day and location-alert reminders have only been tested in preview. The app uses the same restore logic, but so far it has only been tested in preview.
 
 ## Contributing
 

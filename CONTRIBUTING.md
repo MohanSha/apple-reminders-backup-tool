@@ -13,6 +13,7 @@ Thanks for helping. For anything larger than a small fix, please open an issue f
    bash -n scripts/backup.sh
    swiftc -typecheck scripts/export-reminders.swift
    swiftc -typecheck scripts/restore-reminders.swift
+   app/build.sh
    swift scripts/restore-reminders.swift --file examples/sample-backup.json
    ```
 

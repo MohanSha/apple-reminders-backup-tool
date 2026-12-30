@@ -8,3 +8,5 @@ full-backups/
 .DS_Store
 *.swp
 .build/
+# Built app
+app/build/
