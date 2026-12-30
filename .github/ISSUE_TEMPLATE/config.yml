@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/MohanSha/apple-reminders-backup-tool/discussions
+    about: Ask for help, or talk through an idea. Please don't post real reminders.

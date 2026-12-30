@@ -184,9 +184,28 @@ Yes. They're ordinary JSON, CSV and calendar files. You can open the CSV in Numb
 **Does it work on iPhone or iPad?**
 No, it runs only on a Mac. It backs up every list that shows in Reminders on that Mac, including lists synced from your iPhone.
 
+## Roadmap
+
+These are plans, not promises, and there are no dates. Comment on an issue if you'd like to help or if something matters to you.
+
+**Next: easier to trust**
+- [ ] [Test the app on an Intel Mac](https://github.com/MohanSha/apple-reminders-backup-tool/issues/1)
+- [ ] [Run the schedule tests on every change](https://github.com/MohanSha/apple-reminders-backup-tool/issues/2)
+- [ ] [Build releases on GitHub, so downloads can be verified](https://github.com/MohanSha/apple-reminders-backup-tool/issues/5)
+
+**Later: nicer to use**
+- [ ] [An optional menu bar icon](https://github.com/MohanSha/apple-reminders-backup-tool/issues/4)
+- [ ] [Translations](https://github.com/MohanSha/apple-reminders-backup-tool/issues/3)
+
+**If enough people use it**
+- [ ] Apple signing and notarization, so macOS opens the app without the **Open Anyway** step
+- [ ] Installing with Homebrew
+
+**Not planned:** uploading backups. They stay in the folder you choose.
+
 ## Contributing
 
-Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) for the data format and known pitfalls.
+Ask questions and share ideas in [Discussions](https://github.com/MohanSha/apple-reminders-backup-tool/discussions). Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) for the data format and known pitfalls.
 
 ## License
 
