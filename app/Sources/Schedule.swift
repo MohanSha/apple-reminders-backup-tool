@@ -91,6 +91,8 @@ enum Scheduled {
       try fm.removeItem(at: file)
       return
     }
+    // macOS runs a downloaded app from a temporary place until it's moved. The hourly check would soon point at nothing.
+    guard !Bundle.main.bundlePath.contains("/AppTranslocation/") else { throw Failure("Move Reminders Backup to your Applications folder, then open it again.") }
     let job: [String: Any] = [
       "Label": label, "ProgramArguments": [Bundle.main.executablePath ?? "", "--scheduled"], "RunAtLoad": true, "StartInterval": 3600,
       "AssociatedBundleIdentifiers": [Bundle.main.bundleIdentifier ?? ""],

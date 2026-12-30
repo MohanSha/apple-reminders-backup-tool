@@ -52,6 +52,7 @@ X="app/build/testing/Reminders Backup.app/Contents/MacOS/RemindersBackup"
 - Check every screen in light and dark. Use system colors and text styles. List colors are the only custom ones.
 - `--live <folder> <picture>` runs a real backup through the interface. Its picture shows real data, so never commit it.
 - Pictures in `docs/` come from `--demo`.
+- To release: set the version in `app/Info.plist` and `CHANGELOG.md`, run `app/build.sh --release`, then attach the zip to a GitHub release tagged `v<version>`. It isn't notarized, so keep the **Open Anyway** steps in the README and release notes.
 - Target macOS 14. Don't use newer APIs without an availability check.
 
 ## JSON format

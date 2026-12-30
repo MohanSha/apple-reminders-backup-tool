@@ -1,33 +1,30 @@
 # Apple Reminders Backup
 
-Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups. No dependencies beyond Apple's command line tools.
+Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
   <img src="docs/overview-light.png" alt="The app's overview: a ring made of list colors, the time of the last backup and a Back Up Now button" width="820">
 </picture>
 
-- **Local only:** backups are saved where you choose, and the scripts never upload anything
+- **Local only:** backups are saved where you choose, and nothing is ever uploaded
 - **Full detail:** lists, notes, due dates, repeat schedules, priorities and alerts, including location alerts
 - **Safe by default:** export only reads, and restore only adds, after a preview and a typed confirmation
 - **Password blanking:** values on lines such as `Password: ...` are replaced with `[REDACTED]`
 
-## Get started
+## Install the Mac app
 
-You need macOS 14 or later and Apple's command line tools (`xcode-select --install`).
+You need macOS 14 or later, on Apple silicon or Intel.
 
-```bash
-git clone https://github.com/MohanSha/apple-reminders-backup-tool.git
-cd apple-reminders-backup-tool
-```
+1. Download the zip file from the [latest release](https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest) and open it.
+2. Move **Reminders Backup** to your Applications folder.
+3. Open it. macOS blocks it, because the app isn't signed with a paid Apple Developer certificate or checked by Apple. Close the message.
+4. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**. You only do this once per version.
+5. Choose a backup folder and allow access to Reminders.
 
-## Mac app
+If you'd rather not allow a downloaded app, [build it yourself](#build-it-yourself).
 
-```bash
-app/build.sh --install
-```
-
-This builds **Reminders Backup** and puts it in your Applications folder. The first time you open it, choose a backup folder and allow access to Reminders.
+## What the app does
 
 - Back up with one click, and look through or search earlier backups
 - Restore the lists you choose, after seeing what would be added
@@ -38,7 +35,19 @@ The app keeps the newest 10 backups and **permanently deletes** older ones after
 
 For automatic backups, the app adds a background item that checks once an hour whether a backup is due. It appears in System Settings > General > Login Items. If a backup can't run, the app's main screen says why. Before you delete the app, set **Back up automatically** to **Off** to remove the item.
 
-The app is signed only for the Mac it was built on, so build it yourself instead of passing it on. After you rebuild it, macOS may ask for Reminders access again.
+To update, quit the app and replace it with the new version. macOS may ask for Reminders access again.
+
+## Build it yourself
+
+You need Apple's command line tools (`xcode-select --install`), not Xcode. The scripts below need them too.
+
+```bash
+git clone https://github.com/MohanSha/apple-reminders-backup-tool.git
+cd apple-reminders-backup-tool
+app/build.sh --install
+```
+
+This builds the app and puts it in your Applications folder.
 
 ## Back up with the script
 

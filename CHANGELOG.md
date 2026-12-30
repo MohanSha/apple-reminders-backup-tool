@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-30)
 
 - Mac app with light and dark appearance, backup history, search and restore
 - Automatic backups in the app, weekly by default, keeping the newest 10
