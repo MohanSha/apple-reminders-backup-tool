@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reminders Backup: a real backup for Apple Reminders</title>
-<meta name="description" content="A free Mac app that keeps dated copies of your Apple Reminders in a folder you choose, and puts back what you've lost.">
+<title>Reminders Backup: get back deleted Apple Reminders</title>
+<meta name="description" content="A free Mac app that backs up your Apple Reminders every week, so you can restore the ones you delete by accident.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Reminders Backup">
-<meta property="og:description" content="Syncing isn't a backup. Keep dated copies of your Apple Reminders on your own Mac.">
+<meta property="og:description" content="Deleted a reminder by accident? Put it back. Weekly backups of Apple Reminders, kept on your own Mac.">
 <meta property="og:image" content="https://reminders-backup.mohansha.workers.dev/img/og.png">
 <meta property="og:url" content="https://reminders-backup.mohansha.workers.dev/">
 <link rel="canonical" href="https://reminders-backup.mohansha.workers.dev/">
@@ -33,8 +33,8 @@
 
 <main id="main">
   <section class="hero">
-    <h1>Syncing isn’t a&nbsp;backup.</h1>
-    <p class="lead">Delete a reminder, and iCloud removes it from every device. Reminders Backup keeps dated copies on your Mac, so you can look back and put things back.</p>
+    <h1><span>Deleted by accident?</span> <span>Put it back.</span></h1>
+    <p class="lead">One wrong tap removes a reminder from your iPhone, iPad and Mac. Reminders Backup saves a copy of your lists every week, so you can find what you lost and restore it.</p>
     <div class="actions">
       <a class="button" data-download href="https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest">Download for Mac</a>
       <a class="quiet" href="https://github.com/MohanSha/apple-reminders-backup-tool">View the code</a>
@@ -43,7 +43,7 @@
   </section>
 
   <section class="stage" aria-labelledby="try">
-    <h2 id="try">See the difference. Delete a reminder.</h2>
+    <h2 id="try">Try it. Delete a reminder.</h2>
     <div class="scene">
       <div class="devices">
         <div class="device mac">
@@ -170,6 +170,10 @@
     <h2>Questions</h2>
     <div>
       <details>
+        <summary>Can it recover something I’ve already deleted?</summary>
+        <p>Only if it was in a backup the app made before you deleted it. If this is your first time here, look in Recently Deleted in the Reminders app, where Apple keeps deleted reminders for 30 days. Then set up backups for next time.</p>
+      </details>
+      <details>
         <summary>Can restoring delete or change my reminders?</summary>
         <p>No. It only adds what’s missing, after showing you the list. You can also restore into separate lists.</p>
       </details>
@@ -182,8 +186,8 @@
         <p>You get a notification with the reason, such as an unplugged drive. It repeats once a week until it’s fixed, and you can turn it off in Settings.</p>
       </details>
       <details>
-        <summary>Doesn’t Reminders have Recently Deleted?</summary>
-        <p>Yes, and it’s the quickest fix for a recent mistake. Apple keeps deleted reminders there for 30 days. It can’t bring back the old text of a reminder you edited.</p>
+        <summary>Why not just use Recently Deleted?</summary>
+        <p>Do use it for a recent mistake. It’s the quickest fix. A backup helps when you notice after the 30 days, or when you need the old text of a reminder you edited.</p>
       </details>
       <details>
         <summary>Does it back up reminders from my iPhone?</summary>
