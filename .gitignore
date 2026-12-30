@@ -1,0 +1,5 @@
+# Uncensored exports can contain passwords
+full-backups/
+.DS_Store
+*.swp
+.build/

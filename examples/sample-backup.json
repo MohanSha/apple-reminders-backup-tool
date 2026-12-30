@@ -1,0 +1,125 @@
+{
+  "exportedAt": "2026-01-01T09:00:00+00:00",
+  "includesCompleted": true,
+  "lists": [
+    {
+      "account": "iCloud",
+      "color": "#FF9500",
+      "id": "SAMPLE-LIST-1",
+      "name": "Sample Home",
+      "reminders": [
+        {
+          "alarms": [],
+          "completed": false,
+          "created": "2026-01-01T09:00:00+00:00",
+          "due": "2030-01-07",
+          "dueAllDay": true,
+          "externalId": "SAMPLE-1",
+          "id": "SAMPLE-1",
+          "modified": "2026-01-01T09:00:00+00:00",
+          "priority": 0,
+          "repeatRules": [
+            "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO;WKST=MO"
+          ],
+          "title": "Water the plants"
+        },
+        {
+          "alarms": [
+            {
+              "at": "2030-01-31T09:00:00Z"
+            }
+          ],
+          "completed": false,
+          "created": "2026-01-01T09:00:00+00:00",
+          "due": "2030-01-31T09:00:00",
+          "dueAllDay": false,
+          "dueTimeZone": "Europe/London",
+          "externalId": "SAMPLE-2",
+          "id": "SAMPLE-2",
+          "modified": "2026-01-01T09:00:00+00:00",
+          "notes": "Line one\nLine two; with, \"punctuation\" ✅",
+          "priority": 1,
+          "repeatRules": [
+            "FREQ=MONTHLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;WKST=MO"
+          ],
+          "title": "Pay the rent"
+        },
+        {
+          "alarms": [],
+          "completed": false,
+          "created": "2026-01-01T09:00:00+00:00",
+          "due": "2030-03-01",
+          "dueAllDay": true,
+          "externalId": "SAMPLE-3",
+          "id": "SAMPLE-3",
+          "modified": "2026-01-01T09:00:00+00:00",
+          "notes": "Password: [REDACTED]",
+          "priority": 0,
+          "repeatRules": [
+            "FREQ=YEARLY;INTERVAL=1;UNTIL=20350301T000000Z;WKST=MO"
+          ],
+          "title": "Renew the library card"
+        },
+        {
+          "alarms": [
+            {
+              "latitude": 51.5,
+              "location": "Sample Shop",
+              "longitude": -0.12,
+              "radiusMeters": 100.0,
+              "trigger": "arriving"
+            }
+          ],
+          "completed": false,
+          "created": "2026-01-01T09:00:00+00:00",
+          "externalId": "SAMPLE-4",
+          "id": "SAMPLE-4",
+          "modified": "2026-01-01T09:00:00+00:00",
+          "priority": 0,
+          "repeatRules": [],
+          "title": "Buy milk"
+        }
+      ]
+    },
+    {
+      "account": "iCloud",
+      "color": "#34C759",
+      "id": "SAMPLE-LIST-2",
+      "name": "Sample Done",
+      "reminders": [
+        {
+          "alarms": [],
+          "completed": true,
+          "completedOn": "2025-12-01T10:00:00Z",
+          "created": "2026-01-01T09:00:00+00:00",
+          "due": "2025-12-01",
+          "dueAllDay": true,
+          "externalId": "SAMPLE-5",
+          "id": "SAMPLE-5",
+          "modified": "2026-01-01T09:00:00+00:00",
+          "priority": 0,
+          "repeatRules": [],
+          "title": "Book the dentist"
+        },
+        {
+          "alarms": [],
+          "completed": true,
+          "completedOn": "2025-12-02T10:00:00Z",
+          "created": "2026-01-01T09:00:00+00:00",
+          "due": "2025-12-02",
+          "dueAllDay": true,
+          "externalId": "SAMPLE-6",
+          "id": "SAMPLE-6",
+          "modified": "2026-01-01T09:00:00+00:00",
+          "priority": 0,
+          "repeatRules": [
+            "FREQ=DAILY;INTERVAL=1;COUNT=5;WKST=MO"
+          ],
+          "title": "Finished course"
+        }
+      ]
+    }
+  ],
+  "redactedValues": 1,
+  "timeZone": "Europe/London"
+}
