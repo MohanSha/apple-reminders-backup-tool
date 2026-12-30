@@ -102,3 +102,17 @@ tabs.forEach((tab, i) => {
 // Fetched early, so switching doesn't flash.
 const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 addEventListener("load", () => tabs.slice(1).forEach((t) => (new Image().src = `/img/${t.dataset.shot}-${theme}.webp`)));
+
+// The message for AI agents.
+const copy = document.querySelector(".copy");
+const message = document.querySelector("#prompt");
+copy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(message.textContent);
+    copy.textContent = "Copied";
+  } catch {
+    getSelection().selectAllChildren(message);
+    copy.textContent = "Selected. Copy it now";
+  }
+  setTimeout(() => (copy.textContent = "Copy message"), 2500);
+});

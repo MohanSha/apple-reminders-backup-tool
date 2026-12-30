@@ -68,6 +68,7 @@ final class AppModel {
 
   @ObservationIgnored let engine = Engine()
   @ObservationIgnored var demo = false
+  @ObservationIgnored private var isNewFolder = false
 
   init() {
     let d = UserDefaults.standard
@@ -116,12 +117,10 @@ final class AppModel {
     p.directoryURL = folder
     guard p.runModal() == .OK, let url = p.url else { return }
     folder = url
+    isNewFolder = true
     selection = .overview
     Task {
       await reload()
-      // Pointing at an existing collection shouldn't cost the user most of it.
-      if backups.count > keep { keep = backups.count }
-      updateSchedule()
     }
   }
 
@@ -134,6 +133,10 @@ final class AppModel {
     guard !demo, folder == self.folder else { return }  // The folder changed while this was reading.
     folderMissing = missing
     backups = found
+    // Pointing at an existing collection shouldn't cost the user most of it. Set before the schedule starts,
+    // because the first check may back up and delete at once.
+    if isNewFolder, found.count > keep { keep = found.count }
+    isNewFolder = false
     if !missing { UserDefaults.standard.set(found.first?.date, forKey: Scheduled.lastBackupKey) }
     scheduleProblem = UserDefaults.standard.string(forKey: Scheduled.problemKey)
     updateSchedule()

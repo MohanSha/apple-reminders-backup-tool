@@ -38,6 +38,16 @@ You need macOS 14 or later, on Apple silicon or Intel.
 
 If you'd rather not allow a downloaded app, [build it yourself](#build-it-yourself).
 
+### Let an AI agent set it up
+
+The repository includes a [setup skill](skills/setup-reminders-backup/SKILL.md) for agents that can run commands on your Mac, such as Claude Code or Codex. Paste this into yours:
+
+```text
+Set up Reminders Backup on my Mac. Follow the skill at https://github.com/MohanSha/apple-reminders-backup-tool/tree/main/skills/setup-reminders-backup
+```
+
+The agent installs the app, sets your schedule and checks the first backup. You still click **Open Anyway** and allow access to Reminders yourself. The skill tells agents not to read your reminders.
+
 ## What the app does
 
 <table>

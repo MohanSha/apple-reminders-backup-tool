@@ -6,6 +6,7 @@ Two standalone Swift scripts using EventKit, and a shell script that ties them t
 - `scripts/restore-reminders.swift`: JSON to Reminders
 - `scripts/backup.sh`: export to a folder the user names, check it, then optionally delete older backups
 - `app/`: the SwiftUI Mac app. `Engine.swift` is the only file that touches Reminders, and `Files.swift` the only one that writes backups. `build.sh` builds it without Xcode.
+- `skills/setup-reminders-backup/`: the skill agents follow to install and set up the app. `.claude/skills/` links to it. Update it when the install steps, settings or status messages change. To test `status.sh` on the test build, set `REMINDERS_BACKUP_ID` and `REMINDERS_BACKUP_APP`.
 - `site/`: the landing page, a static Cloudflare Worker. Run `npm install`, then `npm run dev` or `npm run deploy` there. After a release, change `VERSION` in `site/src/main.js` and deploy. Only describe features that are in the released version.
 - `examples/sample-backup.json`: made-up data for tests
 

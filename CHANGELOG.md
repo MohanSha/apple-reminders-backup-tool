@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Setup skill, so an AI agent can install the app and set it up
+- Choosing a folder that already holds many backups now raises the limit before the first automatic backup, not just after
+
 ## 1.1.0 (2026-12-30)
 
 - Notification when an automatic backup fails, with a switch in Settings

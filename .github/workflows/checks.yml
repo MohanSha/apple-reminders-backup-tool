@@ -17,7 +17,11 @@ jobs:
             echo "Remove these backup files. They hold personal data."; exit 1
           fi
       - name: Shell script syntax
-        run: bash -n scripts/backup.sh
+        run: |
+          bash -n scripts/backup.sh
+          bash -n app/build.sh
+          bash -n app/dmg.sh
+          bash -n skills/setup-reminders-backup/scripts/status.sh
       - name: Swift scripts compile
         run: |
           swiftc -typecheck scripts/export-reminders.swift
