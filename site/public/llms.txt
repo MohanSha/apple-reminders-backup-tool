@@ -23,13 +23,13 @@ Key facts:
 
 ## Documentation
 
-- [How to recover deleted Apple Reminders](https://reminders-backup.mohansha.workers.dev/recover-deleted-reminders): Undo, Recently Deleted, iCloud.com and backups, in the order to try them
+- [How to recover deleted Apple Reminders](https://mohansha.com/apps/reminders-backup/recover-deleted-reminders): Undo, Recently Deleted, iCloud.com and backups, in the order to try them
 - [README](https://raw.githubusercontent.com/MohanSha/apple-reminders-backup-tool/main/README.md): Features, command line scripts, limits and common questions
 - [AGENTS.md](https://raw.githubusercontent.com/MohanSha/apple-reminders-backup-tool/main/AGENTS.md): Code layout, JSON backup format, tests and known pitfalls
 - [Changelog](https://raw.githubusercontent.com/MohanSha/apple-reminders-backup-tool/main/CHANGELOG.md): What changed in each version
 
 ## Optional
 
-- [Website](https://reminders-backup.mohansha.workers.dev/): Overview with an interactive demo
+- [Website](https://mohansha.com/apps/reminders-backup): Overview with an interactive demo
 - [Discussions](https://github.com/MohanSha/apple-reminders-backup-tool/discussions): Questions and ideas
 - [Issues](https://github.com/MohanSha/apple-reminders-backup-tool/issues): Known bugs and planned work

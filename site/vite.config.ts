@@ -13,6 +13,7 @@ function seo(): Plugin {
     html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   return {
     name: "seo",
+    applyToEnvironment: (environment) => environment.name === "client",
     transformIndexHtml(html, { path }) {
       const version = /VERSION = "([\d.]+)"/.exec(readFileSync("src/main.js", "utf8"))?.[1];
       const description = /<meta name="description" content="([^"]+)"/.exec(html)?.[1];
@@ -88,14 +89,19 @@ function seo(): Plugin {
 // or cached would otherwise ask for a style file that is gone. Cloudflare has browsers check for changes each time.
 export default defineConfig({
   plugins: [cloudflare(), seo()],
-  build: {
-    rollupOptions: {
-      input: pages,
-      output: {
-        entryFileNames: "assets/[name].js",
-        chunkFileNames: "assets/[name].js",
-        // Both pages share one style file, whatever Vite would call it.
-        assetFileNames: (file) => (file.names[0]?.endsWith(".css") ? "assets/index.css" : "assets/[name][extname]"),
+  // Only for the pages: the Worker (src/worker.js) is built separately.
+  environments: {
+    client: {
+      build: {
+        rollupOptions: {
+          input: pages,
+          output: {
+            entryFileNames: "assets/[name].js",
+            chunkFileNames: "assets/[name].js",
+            // Both pages share one style file, whatever Vite would call it.
+            assetFileNames: (file) => (file.names[0]?.endsWith(".css") ? "assets/index.css" : "assets/[name][extname]"),
+          },
+        },
       },
     },
   },
