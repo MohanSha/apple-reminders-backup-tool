@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reminders Backup: a real backup for Apple Reminders</title>
+<meta name="description" content="A free Mac app that keeps dated copies of your Apple Reminders in a folder you choose, and puts back what you've lost.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reminders Backup">
+<meta property="og:description" content="Syncing isn't a backup. Keep dated copies of your Apple Reminders on your own Mac.">
+<meta property="og:image" content="https://reminders-backup.mohansha.workers.dev/img/og.png">
+<meta property="og:url" content="https://reminders-backup.mohansha.workers.dev/">
+<link rel="canonical" href="https://reminders-backup.mohansha.workers.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="brand" href="/"><img src="/img/icon.png" width="32" height="32" alt=""> Reminders Backup</a>
+  <nav aria-label="Main">
+    <a href="#app">The app</a>
+    <a href="#install">Install</a>
+    <a href="#faq">Questions</a>
+    <a href="https://github.com/MohanSha/apple-reminders-backup-tool">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1>Syncing isn’t a&nbsp;backup.</h1>
+    <p class="lead">Delete a reminder, and iCloud removes it from every device. Reminders Backup keeps dated copies on your Mac, so you can look back and put things back.</p>
+    <div class="actions">
+      <a class="button" data-download href="https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest">Download for Mac</a>
+      <a class="quiet" href="https://github.com/MohanSha/apple-reminders-backup-tool">View the code</a>
+    </div>
+    <p class="fine">Free and open source. macOS 14 or later, Apple silicon and Intel.</p>
+  </section>
+
+  <section class="stage" aria-labelledby="try">
+    <h2 id="try">See the difference. Delete a reminder.</h2>
+    <div class="scene">
+      <div class="devices">
+        <div class="device mac">
+          <p class="device-name">Mac</p>
+          <h3><i></i>Travel</h3>
+          <ul data-list="mac"></ul>
+        </div>
+        <div class="device" aria-hidden="true">
+          <p class="device-name">iPhone</p>
+          <p class="list-name"><i></i>Travel</p>
+          <ul data-list="iphone"></ul>
+        </div>
+        <div class="device" aria-hidden="true">
+          <p class="device-name">iPad</p>
+          <p class="list-name"><i></i>Travel</p>
+          <ul data-list="ipad"></ul>
+        </div>
+      </div>
+      <div class="vault">
+        <p class="device-name">Backup on your Mac</p>
+        <p class="vault-date" data-date>Last week</p>
+        <div class="ribbon" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <ul data-list="vault"></ul>
+        <button class="restore" type="button" disabled>Restore what’s missing</button>
+      </div>
+    </div>
+    <p class="status" role="status">Nothing is missing yet.</p>
+  </section>
+
+  <section class="app" id="app">
+    <h2>Look back at any backup. Take back what you need.</h2>
+    <div class="tour">
+      <div class="tabs" role="tablist" aria-label="What the app does" aria-orientation="vertical">
+        <button role="tab" id="t-overview" aria-controls="shot" aria-selected="true" data-shot="overview" data-alt="The overview: a ring made of list colors, the time of the last backup and a Back Up Now button">
+          <strong>It backs up every week</strong>
+          <span>Or daily, monthly, or on your own schedule. It works with the app closed.</span>
+        </button>
+        <button role="tab" id="t-backup" aria-controls="shot" aria-selected="false" tabindex="-1" data-shot="backup" data-alt="An earlier backup, showing its lists and the reminders in one of them">
+          <strong>Every backup is readable</strong>
+          <span>Open an earlier date, browse its lists, and search for the one you lost.</span>
+        </button>
+        <button role="tab" id="t-restore" aria-controls="shot" aria-selected="false" tabindex="-1" data-shot="restore" data-alt="The restore window, listing how many reminders would be added to each list">
+          <strong>Restoring only adds</strong>
+          <span>You see what’s missing first. Reminders you have now are never changed.</span>
+        </button>
+        <button role="tab" id="t-settings" aria-controls="shot" aria-selected="false" tabindex="-1" data-shot="settings" data-alt="Settings for the folder, schedule and number of backups to keep">
+          <strong>You decide what’s kept</strong>
+          <span>Pick the folder, the schedule and how many backups stay. It starts with the newest 10.</span>
+        </button>
+      </div>
+      <div class="shot" id="shot" role="tabpanel" aria-labelledby="t-overview" tabindex="0">
+        <picture>
+          <source srcset="/img/overview-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="/img/overview-light.webp" width="1880" height="1280" alt="The overview: a ring made of list colors, the time of the last backup and a Back Up Now button">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <section class="files">
+    <div>
+      <h2>Plain files, in your folder</h2>
+      <p>Each backup is a dated folder you can open without this app. The app never uploads anything. If you pick a folder that iCloud Drive or Dropbox syncs, that service will.</p>
+      <p>Backups aren’t encrypted, so choose a folder only you can open. Values on lines such as “Password: …” are blanked out.</p>
+    </div>
+    <ul class="tree" aria-label="What’s in a backup folder">
+      <li><b data-folder>2027-01-04</b>
+        <ul>
+          <li><b>reminders-backup.json</b> <span>Complete copy, used to restore</span></li>
+          <li><b>reminders-backup.csv</b> <span>Opens in Numbers or Excel</span></li>
+          <li><b>calendar-files</b> <span>One .ics file per list, for other apps</span></li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section class="limits">
+    <h2>What it can and can’t save</h2>
+    <div>
+      <div>
+        <h3>Saved</h3>
+        <p>Lists and their colors, titles, notes, due dates, repeat schedules, priorities, and alerts, including alerts for a place.</p>
+      </div>
+      <div>
+        <h3>Not saved</h3>
+        <p>Tags, flags, sections, images, list groups, and which reminder a subtask belongs to. Apple doesn’t give other apps access to these.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="install" id="install">
+    <div>
+      <h2>Install it in two steps</h2>
+      <ol>
+        <li>
+          <h3>Drag it to Applications</h3>
+          <p>Open the download, then drag Reminders Backup to the folder beside it.</p>
+        </li>
+        <li>
+          <h3>Allow it the first time</h3>
+          <p>macOS will say the app was “Not Opened”, because Apple hasn’t checked it. Click Done, double-click the Privacy &amp; Security shortcut in the same window, then click Open Anyway.</p>
+        </li>
+      </ol>
+      <p class="fine">Apple’s check needs a paid developer membership, which this free project doesn’t have. You can also <a href="https://github.com/MohanSha/apple-reminders-backup-tool#build-it-yourself">read the code and build it yourself</a>.</p>
+    </div>
+    <img src="/img/dmg.webp" width="1360" height="1256" loading="lazy" alt="The installer window: an arrow from the app to the Applications folder, with the steps for allowing the app below">
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Questions</h2>
+    <div>
+      <details>
+        <summary>Can restoring delete or change my reminders?</summary>
+        <p>No. It only adds what’s missing, after showing you the list. You can also restore into separate lists.</p>
+      </details>
+      <details>
+        <summary>What if my Mac is asleep when a backup is due?</summary>
+        <p>It runs once your Mac is awake and you’re signed in.</p>
+      </details>
+      <details>
+        <summary>Doesn’t Reminders have Recently Deleted?</summary>
+        <p>Yes, and it’s the quickest fix for a recent mistake. Apple keeps deleted reminders there for 30 days. It can’t bring back the old text of a reminder you edited.</p>
+      </details>
+      <details>
+        <summary>Does it back up reminders from my iPhone?</summary>
+        <p>Yes, if they sync to your Mac. The app runs on the Mac and saves every list that shows in Reminders there.</p>
+      </details>
+      <details>
+        <summary>Does this website track me?</summary>
+        <p>No. It has no cookies, analytics or outside scripts.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="ribbon wide" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    <h2>Make the first copy today</h2>
+    <a class="button" data-download href="https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest">Download for Mac</a>
+  </section>
+</main>
+
+<footer>
+  <p>MIT license. Not affiliated with Apple.</p>
+  <p><a href="https://github.com/MohanSha/apple-reminders-backup-tool/discussions">Ask a question</a> <a href="https://github.com/MohanSha/apple-reminders-backup-tool/issues">Report a bug</a> <a href="https://github.com/MohanSha/apple-reminders-backup-tool/releases">All versions</a></p>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
