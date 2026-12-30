@@ -1,0 +1,57 @@
+import Foundation
+import UserNotifications
+
+/// Tells the user when an automatic backup fails. Sent by the hourly check, so it works when the app is closed.
+enum Alerts {
+  static let enabledKey = "notifyFailures", sentKey = "lastAlert"
+  private static let id = "backup-failed"
+
+  static var isOn: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+
+  /// The check fails again every hour, so this allows one notification, then one a week while the problem lasts.
+  static func shouldSend(last: Date?, now: Date = .now) -> Bool {
+    guard let last else { return true }
+    return now.timeIntervalSince(last) >= 7 * 86400 || last > now
+  }
+
+  /// Asks the first time, and after that only reports the answer. False when the user has turned notifications off.
+  static func requestAccess() async -> Bool {
+    let center = UNUserNotificationCenter.current()
+    #if TESTING
+    let options: UNAuthorizationOptions = [.alert, .provisional]  // Quiet, and doesn't ask.
+    #else
+    let options: UNAuthorizationOptions = [.alert, .sound]
+    #endif
+    if await center.notificationSettings().authorizationStatus == .notDetermined { _ = try? await center.requestAuthorization(options: options) }
+    return await center.notificationSettings().authorizationStatus != .denied
+  }
+
+  static func failed(_ problem: String) async {
+    let d = UserDefaults.standard, center = UNUserNotificationCenter.current()
+    guard isOn, shouldSend(last: d.object(forKey: sentKey) as? Date) else { return }
+    // Doesn't ask here, for the same reason the hourly check never asks for Reminders access.
+    let status = await center.notificationSettings().authorizationStatus
+    guard status == .authorized || status == .provisional else { return }
+    let content = UNMutableNotificationContent()
+    content.title = "Reminders Weren’t Backed Up"
+    content.body = problem
+    content.sound = .default
+    do {
+      try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+      d.set(Date.now, forKey: sentKey)
+    } catch { return }  // Tried again in an hour.
+  }
+
+  /// Once a backup works, the old notification would only confuse.
+  static func clear() async {
+    let d = UserDefaults.standard, center = UNUserNotificationCenter.current()
+    guard d.object(forKey: sentKey) != nil else { return }
+    d.removeObject(forKey: sentKey)
+    center.removeDeliveredNotifications(withIdentifiers: [id])
+    // macOS removes it in the background. The hourly check quits straight after this, so wait until it's gone.
+    for _ in 0..<20 {
+      guard await center.deliveredNotifications().contains(where: { $0.request.identifier == id }) else { return }
+      try? await Task.sleep(for: .milliseconds(100))
+    }
+  }
+}

@@ -93,6 +93,17 @@ struct SettingsView: View {
             }
           }
         }
+        if model.schedule.frequency != .off {
+          Toggle(isOn: $model.notifyFailures) {
+            Text("Notify me if a backup fails")
+            if model.notifyFailures && model.notificationsBlocked { Text("Notifications are turned off for this app.") }
+          }
+          if model.notifyFailures && model.notificationsBlocked {
+            LabeledContent("Allow notifications") {
+              Link("Open System Settings…", destination: URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
+            }
+          }
+        }
         LabeledContent("Backups to keep") { NumberField(title: "Backups to keep", value: $model.keep, range: 1...999) }
       } footer: {
         Text("After each new backup, only the newest \(model.keep) are kept. Older ones are permanently deleted. Automatic backups run even when the app is closed, as long as your Mac is on and awake.")
@@ -118,7 +129,7 @@ enum Main {
   static func main() {
     if Scheduled.runIfAsked() { return }
     #if TESTING
-    if Demo.runEngineTest() || Demo.runScheduleTest() { return }
+    if Demo.runEngineTest() || Demo.runScheduleTest() || Demo.runAlertsTest() { return }
     #endif
     RemindersBackupApp.main()
   }

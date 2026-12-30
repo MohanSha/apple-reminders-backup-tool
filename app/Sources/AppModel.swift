@@ -40,6 +40,14 @@ final class AppModel {
       updateSchedule()
     }
   }
+  var notifyFailures: Bool {
+    didSet {
+      UserDefaults.standard.set(notifyFailures, forKey: Alerts.enabledKey)
+      updateSchedule()
+    }
+  }
+  /// Notifications are wanted here, but turned off in System Settings.
+  private(set) var notificationsBlocked = false
   /// Why the last scheduled backup didn't happen.
   private(set) var scheduleProblem: String?
   private(set) var scheduleNeedsApproval = false
@@ -67,6 +75,7 @@ final class AppModel {
     appearance = .saved
     keep = d.object(forKey: "keep") as? Int ?? Schedule.defaultKeep
     schedule = .saved
+    notifyFailures = Alerts.isOn
     includeCompleted = d.bool(forKey: "includeCompleted")
     blankPasswords = d.object(forKey: "blankPasswords") as? Bool ?? true
     checkAccess()
@@ -125,6 +134,7 @@ final class AppModel {
     guard !demo, folder == self.folder else { return }  // The folder changed while this was reading.
     folderMissing = missing
     backups = found
+    if !missing { UserDefaults.standard.set(found.first?.date, forKey: Scheduled.lastBackupKey) }
     scheduleProblem = UserDefaults.standard.string(forKey: Scheduled.problemKey)
     updateSchedule()
     if case .backup(let id) = selection, !found.contains(where: { $0.id == id }) { selection = .overview }
@@ -166,6 +176,7 @@ final class AppModel {
         return b
       }.value
       UserDefaults.standard.removeObject(forKey: Scheduled.problemKey)
+      await Alerts.clear()
       await reload()
       completedRuns += 1
     } catch {
@@ -185,12 +196,18 @@ final class AppModel {
     #endif
     if schedule.frequency == .off {
       UserDefaults.standard.removeObject(forKey: Scheduled.problemKey)
+      Task { await Alerts.clear() }
       scheduleProblem = nil
     }
     do { try Scheduled.update(on: isReady && schedule.frequency != .off) } catch {
       scheduleProblem = "macOS couldn’t turn on automatic backups: \(error.localizedDescription)"
     }
     scheduleNeedsApproval = isReady && schedule.frequency != .off && Scheduled.needsApproval
+    let wanted = isReady && schedule.frequency != .off && notifyFailures
+    Task {
+      let allowed = wanted ? await Alerts.requestAccess() : true
+      notificationsBlocked = !allowed
+    }
   }
 
   // MARK: Managing backups
@@ -215,8 +232,10 @@ final class AppModel {
     isBackingUp = working
   }
 
-  func loadDemo(_ backups: [Backup], ready: Bool, problem: String? = nil) {
+  func loadDemo(_ backups: [Backup], ready: Bool, problem: String? = nil, blocked: Bool = false) {
     demo = true
+    notifyFailures = true
+    notificationsBlocked = blocked
     scheduleProblem = problem
     schedule = Schedule()
     keep = Schedule.defaultKeep

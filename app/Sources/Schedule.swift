@@ -69,7 +69,7 @@ struct Schedule: Equatable {
 /// macOS starts the app hourly with --scheduled, even when its window is closed. It shows nothing,
 /// saves a backup if one is due, and quits.
 enum Scheduled {
-  static let problemKey = "scheduledProblem"
+  static let problemKey = "scheduledProblem", lastBackupKey = "lastBackup"
   static var finished: Notification.Name { .init((Bundle.main.bundleIdentifier ?? "") + ".scheduled") }
   private static let label = (Bundle.main.bundleIdentifier ?? "") + ".agent"
   private static let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/\(label).plist")
@@ -126,8 +126,10 @@ enum Scheduled {
       do {
         try await backUpIfDue()
         d.removeObject(forKey: problemKey)
+        await Alerts.clear()
       } catch {
         d.set(error.localizedDescription, forKey: problemKey)
+        await Alerts.failed(error.localizedDescription)
       }
       d.synchronize()
       DistributedNotificationCenter.default().postNotificationName(finished, object: nil, deliverImmediately: true)
@@ -140,8 +142,13 @@ enum Scheduled {
     let d = UserDefaults.standard
     guard let path = d.string(forKey: "folder"), Schedule.saved.frequency != .off else { return }
     let folder = URL(fileURLWithPath: path)
-    guard Files.isFolder(folder) else { throw Failure("The backup folder can’t be found. If it’s on an external drive, connect it.") }
+    if !Files.isFolder(folder) {
+      // An unplugged drive only matters once a backup is due.
+      guard Schedule.saved.isDue(last: d.object(forKey: lastBackupKey) as? Date) else { return }
+      throw Failure("The backup folder can’t be found. If it’s on an external drive, connect it.")
+    }
     let latest = Files.backups(in: folder, known: []).first
+    d.set(latest?.date, forKey: lastBackupKey)
     guard Schedule.saved.isDue(last: latest?.date) else { return }
     // Never asks for access here: a request from an app with no window would be confusing.
     guard EKEventStore.authorizationStatus(for: .reminder) == .fullAccess else { throw Failure("Reminders Backup doesn’t have access to Reminders.") }
@@ -151,7 +158,8 @@ enum Scheduled {
     if let before = latest?.openCount, Files.isMuchSmaller(doc.openCount, than: before) {
       throw Failure("Only \(doc.openCount) open reminders were found, down from \(before), so nothing was saved. Click Back Up Now to check.")
     }
-    _ = try Files.write(doc, to: folder)
+    let saved = try Files.write(doc, to: folder)
+    d.set(saved.date, forKey: lastBackupKey)
     Files.prune(folder, keep: d.object(forKey: "keep") as? Int ?? Schedule.defaultKeep)
   }
 }

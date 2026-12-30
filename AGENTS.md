@@ -45,6 +45,8 @@ X="app/build/testing/Reminders Backup.app/Contents/MacOS/RemindersBackup"
 ```
 
 - `--schedule-test` checks when backups are due. `--scheduled` is what macOS runs every hour: it backs up if one is due, then quits.
+- `--alerts` lists the test app's notifications. They are quiet and don't ask for permission. To cause one, set the test app's `folder` to a missing path and `lastBackup` to over a week ago with `defaults write`, then run `--scheduled`.
+- The hourly check quits as soon as it's done, so wait for anything macOS does in the background, such as removing a notification.
 - `--agent-test <empty folder>` turns the background item on and off. The test app has no Reminders permission of its own there, so "doesn't have access" is the expected report.
 - The background item is a plain LaunchAgent. Don't move it to `SMAppService.agent`: without an Apple certificate, macOS stops starting it after every rebuild.
 - `--restore-test <empty folder> <picture>` does a real restore with a temporary list, then deletes that list. It changes Reminders, so ask the user first. The folder holds a full backup of real data, so delete it afterwards.

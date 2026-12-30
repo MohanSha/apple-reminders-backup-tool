@@ -1,5 +1,6 @@
 #if TESTING
 import SwiftUI
+import UserNotifications
 
 /// Made-up data for screenshots, and an engine check. Left out of normal builds.
 enum Demo {
@@ -46,7 +47,7 @@ enum Demo {
       })
   }
 
-  /// --demo <overview|problem|backup|restore|welcome|settings|custom> <light|dark>
+  /// --demo <overview|problem|backup|restore|welcome|settings|custom|blocked> <light|dark>
   @MainActor static func start(_ model: AppModel) {
     if let i = args.firstIndex(of: "--live"), args.count > i + 2 { return live(model, args[i + 1], args[i + 2]) }
     if let i = args.firstIndex(of: "--agent-test"), args.count > i + 1 {
@@ -81,11 +82,11 @@ enum Demo {
       let d = Date.now.addingTimeInterval(-86400 * Double(days))
       return Backup(url: URL(fileURLWithPath: "/tmp/demo/\(days)"), document: document(d, scale))
     }
-    model.loadDemo(backups, ready: screen != "welcome", problem: screen == "problem" ? "The backup folder can’t be found. If it’s on an external drive, connect it." : nil)
+    model.loadDemo(backups, ready: screen != "welcome", problem: screen == "problem" ? "The backup folder can’t be found. If it’s on an external drive, connect it." : nil, blocked: screen == "blocked")
     if screen == "custom" { model.schedule.frequency = .custom }
     if screen == "backup" { model.selection = .backup(backups[0].id); model.selectedList = "L0" }
     if screen == "restore" { model.selection = .backup(backups[1].id); model.restoring = backups[1] }
-    if screen == "settings" || screen == "custom" { NSApp.windows.first?.contentViewController = NSHostingController(rootView: SettingsView().environment(model)) }
+    if ["settings", "custom", "blocked"].contains(screen) { NSApp.windows.first?.contentViewController = NSHostingController(rootView: SettingsView().environment(model)) }
     Task {
       try? await Task.sleep(for: .seconds(2))
       let main = NSApp.windows.first { $0.isVisible }
@@ -117,7 +118,19 @@ enum Demo {
     }
   }
 
-  /// --schedule-test: checks when backups are due.
+  /// --alerts: allows quiet notifications for the test app, and lists the ones showing.
+  static func runAlertsTest() -> Bool {
+    guard args.contains("--alerts") else { return false }
+    Task.detached {
+      let allowed = await Alerts.requestAccess()
+      let shown = await UNUserNotificationCenter.current().deliveredNotifications()
+      print("allowed", allowed, "showing", shown.count, shown.map { $0.request.content.title + " | " + $0.request.content.body })
+      exit(0)
+    }
+    dispatchMain()
+  }
+
+  /// --schedule-test: checks when backups are due and when to send an alert.
   static func runScheduleTest() -> Bool {
     guard args.contains("--schedule-test") else { return false }
     var c = Calendar(identifier: .gregorian)
@@ -138,8 +151,11 @@ enum Demo {
     ]
     var bad = 0
     for (i, x) in cases.enumerated() where x.0.isDue(last: d(x.1), now: d(x.2), calendar: c) != x.3 { bad += 1; print("FAIL case", i) }
+    let now = Date.now
+    for (last, want) in [(nil, true), (now - 3600, false), (now - 6.9 * 86400, false), (now - 7 * 86400, true), (now + 86400, true)] as [(Date?, Bool)]
+    where Alerts.shouldSend(last: last, now: now) != want { bad += 1; print("FAIL alert after", last ?? "never") }
     if !Schedule().isDue(last: nil) { bad += 1; print("FAIL no backups yet") }
-    print(bad == 0 ? "schedule: \(cases.count + 1) passed" : "schedule: \(bad) FAILED")
+    print(bad == 0 ? "schedule: \(cases.count + 6) passed" : "schedule: \(bad) FAILED")
     exit(bad == 0 ? 0 : 1)
   }
 

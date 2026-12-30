@@ -64,11 +64,12 @@ If you'd rather not allow a downloaded app, [build it yourself](#build-it-yourse
 - Back up with one click, and look through or search earlier backups
 - Restore the lists you choose, after seeing what would be added
 - Automatic backups: every week, or daily, monthly or a custom interval, even when the app is closed
+- A notification if an automatic backup fails (from version 1.1.0)
 - In Settings: light, dark or system appearance, backup folder, schedule, how many backups to keep, completed reminders and password blanking
 
 The app keeps the newest 10 backups and **permanently deletes** older ones after each new backup. Change the number in Settings.
 
-For automatic backups, the app adds a background item that checks once an hour whether a backup is due. It appears in System Settings > General > Login Items. If a backup can't run, the app's main screen says why. Before you delete the app, set **Back up automatically** to **Off** to remove the item.
+For automatic backups, the app adds a background item that checks once an hour whether a backup is due. It appears in System Settings > General > Login Items. If a backup can't run, you get a notification, then one a week until it's fixed. The app's main screen says why. Before you delete the app, set **Back up automatically** to **Off** to remove the item.
 
 To update, quit the app and replace it with the new version. macOS may ask for Reminders access again.
 

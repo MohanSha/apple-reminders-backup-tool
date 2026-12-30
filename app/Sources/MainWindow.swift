@@ -115,8 +115,8 @@ struct WelcomeView: View {
       .background(.background.secondary, in: .rect(cornerRadius: 12))
       .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.separator) }
       .frame(width: 460)
-      Text("Then it backs up every week and keeps the newest 10 backups. You can change this in Settings.")
-        .font(.callout).foregroundStyle(.secondary)
+      Text("Then it backs up every week, keeps the newest 10 backups, and tells you if one fails.\nYou can change this in Settings.")
+        .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
     }
     .padding(40)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
