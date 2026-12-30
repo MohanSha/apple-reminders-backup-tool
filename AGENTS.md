@@ -53,7 +53,7 @@ X="app/build/testing/Reminders Backup.app/Contents/MacOS/RemindersBackup"
 - `--live <folder> <picture>` runs a real backup through the interface. Its picture shows real data, so never commit it.
 - `--media <folder>` makes every picture in `docs/`, including `demo.gif` and `social-preview.png`, from made-up data. Don't use other apps while it runs (about 30 seconds). Rename `sheet-*.png` to `restore-*.png`. The social preview is uploaded by hand in the repository's settings.
 - To release: set the version in `app/Info.plist` and `CHANGELOG.md`, run `app/build.sh --release`, then attach the `.dmg` and `.zip` to a GitHub release tagged `v<version>`. It isn't notarized, so keep the **Open Anyway** steps in the README and release notes.
-- `app/dmg.sh` makes the disk image, and `app/dmg-background.swift` draws its background. The icon positions are in both, so change them together. Finder draws the names in black on some Macs and possibly white on others, so keep mid tones behind them.
+- `app/dmg.sh` makes the disk image, and `app/dmg-background.swift` draws its background. The icon positions are in both, so change them together. Finder draws the names in black, also in dark mode, so keep light or mid tones behind them. Its shortcut opens the settings page with **Open Anyway**.
 - Target macOS 14. Don't use newer APIs without an availability check.
 
 ## JSON format

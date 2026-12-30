@@ -20,8 +20,8 @@ You need macOS 14 or later, on Apple silicon or Intel.
 
 1. Download the `.dmg` file from the [latest release](https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest) and open it.
 2. Drag **Reminders Backup** to the Applications folder in the same window.
-3. Open it from your Applications folder. macOS blocks it, because the app isn't signed with a paid Apple Developer certificate or checked by Apple. Close the message.
-4. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**. You only do this once per version.
+3. Open it from your Applications folder. macOS says it was "Not Opened", because the app isn't signed with a paid Apple Developer certificate or checked by Apple. Click **Done**.
+4. Double-click **Privacy & Security** in the disk image's window, or go to System Settings > Privacy & Security and scroll down. Click **Open Anyway**, then confirm. You only do this once per version.
 5. Choose a backup folder and allow access to Reminders.
 
 If you'd rather not allow a downloaded app, [build it yourself](#build-it-yourself).
