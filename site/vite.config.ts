@@ -53,7 +53,7 @@ function seo(): Plugin {
             softwareVersion: version,
             downloadUrl: `${repo}/releases/download/v${version}/Reminders-Backup-${version}.dmg`,
             releaseNotes: `${repo}/releases/tag/v${version}`,
-            license: `${repo}/blob/main/LICENSE`,
+            license: `${repo}/blob/v${version}/LICENSE`,
             isAccessibleForFree: true,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
             author,

@@ -3,7 +3,7 @@
 [![Latest release](https://img.shields.io/github/v/release/MohanSha/apple-reminders-backup-tool?label=release)](https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest)
 [![Checks](https://github.com/MohanSha/apple-reminders-backup-tool/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/MohanSha/apple-reminders-backup-tool/actions/workflows/checks.yml)
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-blue)
-[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Free for personal use](https://img.shields.io/badge/license-free%20for%20personal%20use-blue)](LICENSE)
 
 Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups. [See how it works](https://reminders-backup.mohansha.workers.dev).
 
@@ -221,4 +221,8 @@ Ask questions and share ideas in [Discussions](https://github.com/MohanSha/apple
 
 ## License
 
-[MIT](LICENSE). Not affiliated with Apple.
+Free for personal and other noncommercial use, under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, change and share it, but you can't sell it or use it commercially. To ask about commercial use, start a [discussion](https://github.com/MohanSha/apple-reminders-backup-tool/discussions).
+
+Version 1.3.0 and earlier were released under the [MIT license](https://github.com/MohanSha/apple-reminders-backup-tool/blob/v1.3.0/LICENSE), which still applies to them.
+
+Not affiliated with Apple.

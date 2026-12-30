@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New license: free for personal and other noncommercial use (PolyForm Noncommercial 1.0.0). Version 1.3.0 and earlier stay under the MIT license.
+
 ## 1.3.0 (2026-12-30)
 
 - Menu bar icon that shows automatic backups are on, with the last and next backup. It changes when a backup is running or has failed. Turn it off in Settings.
