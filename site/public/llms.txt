@@ -1,0 +1,32 @@
+# Reminders Backup
+
+> A free, open source Mac app that saves dated copies of Apple Reminders to a folder on the user's Mac, and restores reminders that were deleted by accident. It runs every week by default and never uploads anything.
+
+Key facts:
+
+- Needs macOS 14 or later, on Apple silicon or Intel. The Intel version hasn't been tested on an Intel Mac. It doesn't run on iPhone or iPad, but it saves every list that syncs to the Mac.
+- It can only restore reminders that were in a backup made before they were deleted. For a deletion in the last 30 days with no backup, use Recently Deleted in Apple's Reminders app.
+- Restoring only adds what is missing, after a preview. It never edits or deletes current reminders.
+- Each backup is a dated folder with JSON, CSV and .ics files, readable without the app. Backups aren't encrypted. Values on lines such as "Password: ..." are blanked by default.
+- By default it backs up open reminders every week and keeps the newest 10 backups. Older ones are permanently deleted. The schedule, limit and folder can be changed.
+- It saves lists, titles, notes, due dates, repeat schedules, priorities and alerts, including location alerts. It can't save tags, flags, sections, images, list groups or subtask links, because Apple doesn't give other apps access to them.
+- Apple hasn't checked the app, so macOS blocks it the first time. The user allows it in System Settings > Privacy & Security > Open Anyway. They should do this themselves.
+- MIT license. Not affiliated with Apple.
+
+## Install and set up
+
+- [Setup skill](https://raw.githubusercontent.com/MohanSha/apple-reminders-backup-tool/main/skills/setup-reminders-backup/SKILL.md): Steps for an AI agent to install the app, set the schedule and check the first backup, with rules about privacy and security
+- [Latest release](https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest): Download the app as a disk image or zip, with checksums
+- [Build it yourself](https://github.com/MohanSha/apple-reminders-backup-tool#build-it-yourself): Build from the source with Apple's command line tools
+
+## Documentation
+
+- [README](https://raw.githubusercontent.com/MohanSha/apple-reminders-backup-tool/main/README.md): Features, command line scripts, limits and common questions
+- [AGENTS.md](https://raw.githubusercontent.com/MohanSha/apple-reminders-backup-tool/main/AGENTS.md): Code layout, JSON backup format, tests and known pitfalls
+- [Changelog](https://raw.githubusercontent.com/MohanSha/apple-reminders-backup-tool/main/CHANGELOG.md): What changed in each version
+
+## Optional
+
+- [Website](https://reminders-backup.mohansha.workers.dev/): Overview with an interactive demo
+- [Discussions](https://github.com/MohanSha/apple-reminders-backup-tool/discussions): Questions and ideas
+- [Issues](https://github.com/MohanSha/apple-reminders-backup-tool/issues): Known bugs and planned work

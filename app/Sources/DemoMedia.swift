@@ -233,14 +233,17 @@ enum DemoMedia {
       NSGraphicsContext.current?.imageInterpolation = .high
       NSGradient(starting: NSColor(srgbRed: 0.11, green: 0.14, blue: 0.2, alpha: 1), ending: NSColor(srgbRed: 0.17, green: 0.22, blue: 0.32, alpha: 1))!
         .draw(in: NSRect(origin: .zero, size: size), angle: 60)
-      NSApp.applicationIconImage.draw(in: NSRect(x: 64, y: 416, width: 132, height: 132))
-      func text(_ s: String, _ font: NSFont, _ color: NSColor, _ rect: NSRect) {
-        NSAttributedString(string: s, attributes: [.font: font, .foregroundColor: color]).draw(with: rect, options: .usesLineFragmentOrigin)
+      NSApp.applicationIconImage.draw(in: NSRect(x: 58, y: 500, width: 84, height: 84))
+      func text(_ s: String, _ font: NSFont, _ color: NSColor, _ rect: NSRect, _ style: NSParagraphStyle = .default) {
+        NSAttributedString(string: s, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: style, .kern: -font.pointSize * 0.02])
+          .draw(with: rect, options: .usesLineFragmentOrigin)
       }
-      text("Reminders\nBackup", .systemFont(ofSize: 66, weight: .bold), .white, NSRect(x: 76, y: 236, width: 460, height: 170))
-      text("Back up and restore Apple Reminders. Private, automatic and open source.", .systemFont(ofSize: 27), NSColor.white.withAlphaComponent(0.8),
-        NSRect(x: 78, y: 96, width: 410, height: 120))
-      let r = NSRect(x: 560, y: 36, width: 834, height: 568), path = NSBezierPath(roundedRect: r, xRadius: 10, yRadius: 10)
+      text("Reminders Backup", .systemFont(ofSize: 28, weight: .semibold), .white, NSRect(x: 150, y: 520, width: 400, height: 40))
+      // The landing page's headline. Change both together.
+      let tight = NSMutableParagraphStyle()
+      tight.lineHeightMultiple = 0.92
+      text("Deleted an\nApple Reminder\nby accident?\nPut it back.", .systemFont(ofSize: 62, weight: .bold), .white, NSRect(x: 66, y: 8, width: 490, height: 340), tight)
+      let r = NSRect(x: 580, y: 36, width: 834, height: 568), path = NSBezierPath(roundedRect: r, xRadius: 10, yRadius: 10)
       NSGraphicsContext.saveGraphicsState()
       let shadow = NSShadow()
       shadow.shadowColor = .black.withAlphaComponent(0.5); shadow.shadowBlurRadius = 40; shadow.shadowOffset = NSSize(width: 0, height: -12)

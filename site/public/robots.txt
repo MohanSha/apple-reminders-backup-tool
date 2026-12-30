@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://reminders-backup.mohansha.workers.dev/sitemap.xml
