@@ -100,7 +100,15 @@ actor Engine {
 
   /// Adds what is missing. Never edits or deletes. Returns how many were added.
   func restore(_ doc: BackupDocument, only: Set<String>, separate: Bool, openOnly: Bool) async throws -> Int {
-    let plans = try await plan(doc, only: only, separate: separate, openOnly: openOnly)
+    try save(await plan(doc, only: only, separate: separate, openOnly: openOnly))
+  }
+
+  /// Adds one reminder back to its list. False if it's already in Reminders.
+  func restore(_ reminder: ReminderRecord, in list: ListRecord, from doc: BackupDocument) async throws -> Bool {
+    try save(await plan(doc, only: [list.id], separate: false, openOnly: false, reminder: reminder.id)) == 1
+  }
+
+  private func save(_ plans: [Plan]) throws -> Int {
     var saved = 0
     do {
       for p in plans where !p.items.isEmpty {
@@ -136,7 +144,7 @@ actor Engine {
     return c
   }
 
-  private func plan(_ doc: BackupDocument, only: Set<String>?, separate: Bool, openOnly: Bool) async throws -> [Plan] {
+  private func plan(_ doc: BackupDocument, only: Set<String>?, separate: Bool, openOnly: Bool, reminder: String? = nil) async throws -> [Plan] {
     store.reset()
     let calendars = store.calendars(for: .reminder)
     let existing = await fetch(calendars)
@@ -160,7 +168,7 @@ actor Engine {
       var items: [EKReminder] = [], present = 0
       for r in list.reminders where !(openOnly && r.completed) {
         let s = signature(r.title, r.due, r.completed, r.notes)
-        if !separate && ids.contains(r.id) { present += 1 } else if let n = here[s], n > 0 { here[s] = n - 1; present += 1 } else {
+        if !separate && ids.contains(r.id) { present += 1 } else if let n = here[s], n > 0 { here[s] = n - 1; present += 1 } else if reminder == nil || r.id == reminder {
           items.append(try build(r))
         }
       }

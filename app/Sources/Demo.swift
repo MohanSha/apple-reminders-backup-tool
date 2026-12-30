@@ -49,7 +49,7 @@ enum Demo {
       })
   }
 
-  /// --demo <overview|problem|backup|restore|welcome|settings|custom|blocked> <light|dark>
+  /// --demo <overview|problem|backup|restore|welcome|settings|custom|blocked|update|asks|hover> <light|dark>
   @MainActor static func start(_ model: AppModel) {
     if let i = args.firstIndex(of: "--live"), args.count > i + 2 { return live(model, args[i + 1], args[i + 2]) }
     if let i = args.firstIndex(of: "--folder-test"), args.count > i + 1 {
@@ -93,9 +93,10 @@ enum Demo {
       let d = Date.now.addingTimeInterval(-86400 * Double(days))
       return Backup(url: URL(fileURLWithPath: "/tmp/demo/\(days)"), document: document(d, scale))
     }
-    model.loadDemo(backups, ready: screen != "welcome", problem: screen == "problem" ? "The backup folder can’t be found. If it’s on an external drive, connect it." : nil, blocked: screen == "blocked")
+    model.loadDemo(backups, ready: screen != "welcome", problem: screen == "problem" ? "The backup folder can’t be found. If it’s on an external drive, connect it." : nil, blocked: screen == "blocked",
+      update: screen == "update" ? "1.3.0" : nil, asks: screen == "asks")
     if screen == "custom" { model.schedule.frequency = .custom }
-    if screen == "backup" { model.selection = .backup(backups[0].id); model.selectedList = "L0" }
+    if screen == "backup" || screen == "hover" { model.selection = .backup(backups[0].id); model.selectedList = "L0" }
     if screen == "restore" { model.selection = .backup(backups[1].id); model.restoring = backups[1] }
     if ["settings", "custom", "blocked"].contains(screen) { NSApp.windows.first?.contentViewController = NSHostingController(rootView: SettingsView().environment(model)) }
     Task {
@@ -165,8 +166,12 @@ enum Demo {
     let now = Date.now
     for (last, want) in [(nil, true), (now - 3600, false), (now - 6.9 * 86400, false), (now - 7 * 86400, true), (now + 86400, true)] as [(Date?, Bool)]
     where Alerts.shouldSend(last: last, now: now) != want { bad += 1; print("FAIL alert after", last ?? "never") }
+    for (a, b, want) in [("1.10.0", "1.9.0", true), ("1.1.1", "1.1.1", false), ("1.1.0", "1.1.1", false), ("2.0", "1.9.9", true), ("1.2", "1.1.1", true)]
+    where Updates.isNewer(a, than: b) != want { bad += 1; print("FAIL newer", a, b) }
+    for (tag, want) in [("v1.2.0", "1.2.0"), ("1.2", "1.2"), ("v1.2.0-beta", nil), ("latest", nil), ("1.2.0 <b>", nil), ("", nil)] as [(String, String?)]
+    where Updates.version(from: tag) != want { bad += 1; print("FAIL tag", tag) }
     if !Schedule().isDue(last: nil) { bad += 1; print("FAIL no backups yet") }
-    print(bad == 0 ? "schedule: \(cases.count + 6) passed" : "schedule: \(bad) FAILED")
+    print(bad == 0 ? "schedule: \(cases.count + 17) passed" : "schedule: \(bad) FAILED")
     exit(bad == 0 ? 0 : 1)
   }
 

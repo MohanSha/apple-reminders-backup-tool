@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (not released yet)
+
+- Restore a single reminder from any backup
+- Optional notice when a new version is out. The app asks first, and contacts nobody until you say yes.
+
 ## 1.1.1 (2026-12-30)
 
 - Choosing a folder that already holds more backups than your limit now raises the limit before the first automatic backup. Before, that backup could in rare cases have deleted down to the old limit.

@@ -22,6 +22,10 @@ struct MainWindow: View {
     } message: {
       Text(model.errorMessage ?? "")
     }
+    .alert(model.updateAnswer ?? "", isPresented: Binding(get: { model.updateAnswer != nil }, set: { if !$0 { model.updateAnswer = nil } })) {
+      if model.availableUpdate != nil { Link("See What’s New…", destination: Updates.page) }
+      Button("OK", role: .cancel) {}
+    }
     .alert("This backup is much smaller than your last one", isPresented: Binding(get: { model.smallBackup != nil }, set: { if !$0 { model.smallBackup = nil } })) {
       Button("Don’t Save", role: .cancel) {}
       Button("Save Anyway") { Task { await model.confirmSmallBackup() } }

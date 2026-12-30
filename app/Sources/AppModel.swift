@@ -46,6 +46,18 @@ final class AppModel {
       updateSchedule()
     }
   }
+  /// Nil until the user has chosen. Nothing is sent before that.
+  var updateChoice: Bool? {
+    didSet {
+      UserDefaults.standard.set(updateChoice, forKey: Updates.enabledKey)
+      updateSchedule()
+      if updateChoice == true { Task { await lookForUpdate() } }
+    }
+  }
+  var checksForUpdates: Bool { get { updateChoice ?? false } set { updateChoice = newValue } }
+  private(set) var availableUpdate: String?
+  /// The answer to Check for Updates in the menu.
+  var updateAnswer: String?
   /// Notifications are wanted here, but turned off in System Settings.
   private(set) var notificationsBlocked = false
   /// Why the last scheduled backup didn't happen.
@@ -77,6 +89,8 @@ final class AppModel {
     keep = d.object(forKey: "keep") as? Int ?? Schedule.defaultKeep
     schedule = .saved
     notifyFailures = Alerts.isOn
+    updateChoice = Updates.isOn
+    availableUpdate = Updates.available
     includeCompleted = d.bool(forKey: "includeCompleted")
     blankPasswords = d.object(forKey: "blankPasswords") as? Bool ?? true
     checkAccess()
@@ -142,6 +156,7 @@ final class AppModel {
     if !missing { UserDefaults.standard.set(found.first?.date, forKey: Scheduled.lastBackupKey) }
     scheduleProblem = UserDefaults.standard.string(forKey: Scheduled.problemKey)
     updateSchedule()
+    Task { await lookForUpdate() }
     if case .backup(let id) = selection, !found.contains(where: { $0.id == id }) { selection = .overview }
   }
 
@@ -209,10 +224,28 @@ final class AppModel {
       scheduleProblem = "macOS couldn’t turn on automatic backups: \(error.localizedDescription)"
     }
     scheduleNeedsApproval = isReady && schedule.frequency != .off && Scheduled.needsApproval
-    let wanted = isReady && schedule.frequency != .off && notifyFailures
+    let wanted = isReady && schedule.frequency != .off && (notifyFailures || checksForUpdates)
     Task {
       let allowed = wanted ? await Alerts.requestAccess() : true
       notificationsBlocked = !allowed
+    }
+  }
+
+  // MARK: Updates
+
+  func lookForUpdate() async {
+    guard !demo else { return }
+    await Updates.checkIfDue()
+    availableUpdate = Updates.available
+  }
+
+  func checkForUpdatesNow() async {
+    do {
+      try await Updates.check()
+      availableUpdate = Updates.available
+      updateAnswer = availableUpdate.map { "Version \($0) is available. You have \(Updates.current)." } ?? "You have the newest version, \(Updates.current)."
+    } catch {
+      updateAnswer = "The newest version couldn’t be checked. Try again when you’re online."
     }
   }
 
@@ -238,8 +271,10 @@ final class AppModel {
     isBackingUp = working
   }
 
-  func loadDemo(_ backups: [Backup], ready: Bool, problem: String? = nil, blocked: Bool = false) {
+  func loadDemo(_ backups: [Backup], ready: Bool, problem: String? = nil, blocked: Bool = false, update: String? = nil, asks: Bool = false) {
     demo = true
+    updateChoice = asks ? nil : false
+    availableUpdate = update
     notifyFailures = true
     notificationsBlocked = blocked
     scheduleProblem = problem

@@ -29,6 +29,9 @@ struct RemindersBackupApp: App {
           .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(model.folder == nil)
         Button("Change Backup Folder…", action: model.chooseFolder)
       }
+      CommandGroup(after: .appInfo) {
+        Button("Check for Updates…") { Task { await model.checkForUpdatesNow() } }
+      }
       CommandGroup(replacing: .help) {
         Link("Reminders Backup Help", destination: URL(string: "https://github.com/MohanSha/apple-reminders-backup-tool")!)
       }
@@ -115,6 +118,12 @@ struct SettingsView: View {
         Toggle(isOn: $model.blankPasswords) {
           Text("Blank out passwords")
           Text("Hides values on lines such as “Password: …”. Backups aren’t encrypted, so other private details stay readable.")
+        }
+      }
+      Section {
+        Toggle(isOn: $model.checksForUpdates) {
+          Text("Check for new versions")
+          Text("Asks GitHub once a day. Sends nothing about your reminders.")
         }
       }
     }

@@ -131,6 +131,8 @@ enum Scheduled {
         d.set(error.localizedDescription, forKey: problemKey)
         await Alerts.failed(error.localizedDescription)
       }
+      await Updates.checkIfDue()
+      await Updates.notify()
       d.synchronize()
       DistributedNotificationCenter.default().postNotificationName(finished, object: nil, deliverImmediately: true)
       exit(0)

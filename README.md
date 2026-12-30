@@ -72,7 +72,7 @@ The agent installs the app, sets your schedule and checks the first backup. You 
 </table>
 
 - Back up with one click, and look through or search earlier backups
-- Restore the lists you choose, after seeing what would be added
+- Restore the lists you choose, after seeing what would be added, or just one reminder (from version 1.2.0)
 - Automatic backups: every week, or daily, monthly or a custom interval, even when the app is closed
 - A notification if an automatic backup fails
 - In Settings: light, dark or system appearance, backup folder, schedule, how many backups to keep, completed reminders and password blanking
@@ -175,7 +175,7 @@ Real restores have been tested with both. The app's test covers repeating, timed
 Apple hasn't checked it. That needs a paid Apple Developer membership, which this free project doesn't have. The warning doesn't mean macOS found something harmful. You can read the code and [build the app yourself](#build-it-yourself) instead.
 
 **Does anything leave my Mac?**
-The app and scripts don't upload anything. If you choose a folder that iCloud Drive, Dropbox or a similar service syncs, that service will upload the backups.
+The app and scripts don't upload anything. From version 1.2.0, the app can ask GitHub once a day whether a new version is out, but only if you turn that on. It sends nothing about you or your reminders. If you choose a folder that iCloud Drive, Dropbox or a similar service syncs, that service will upload the backups.
 
 **Are backups encrypted?**
 No. Anyone who can open the folder can read them, so choose a private folder or an encrypted drive. Values on lines such as `Password: ...` are blanked by default, but other private details aren't.

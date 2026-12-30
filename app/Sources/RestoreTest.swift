@@ -55,6 +55,20 @@ enum RestoreTest {
     check(n == 1, "one deleted reminder: added \(n)")
     await compare(model, original.reminders, "after one deletion")
 
+    // Single reminders, including one of two that look the same.
+    for title in ["Location alert", "Same twice", "Completed"] {
+      guard let one = await reminders(id).first(where: { $0.title == title }) else { throw Failure("No “\(title)”.") }
+      let left = await reminders(id).filter { $0.title == title }.map(\.calendarItemIdentifier).filter { $0 != one.calendarItemIdentifier }
+      guard let record = original.reminders.first(where: { $0.title == title && !left.contains($0.id) }) else { throw Failure("No record of “\(title)”.") }
+      try store.remove(one, commit: true)
+      try await Task.sleep(for: .seconds(1))
+      let first = try await engine.restore(record, in: original, from: backup.document), again = try await engine.restore(record, in: original, from: backup.document)
+      check(first && !again, "single “\(title)”: restored once, then already there")
+      try await Task.sleep(for: .milliseconds(500))
+      store.reset()
+    }
+    await compare(model, original.reminders, "after three single restores")
+
     // The whole list deleted, then restored by pressing Return in the restore window.
     removeLists()
     try await Task.sleep(for: .seconds(1))

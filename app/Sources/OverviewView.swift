@@ -60,6 +60,7 @@ struct OverviewView: View {
         Button("Change…", action: model.chooseFolder).controlSize(.small)
       }
       scheduleStatus
+      updateStatus
     }
   }
 
@@ -76,6 +77,25 @@ struct OverviewView: View {
       Label("Automatic backups are off", systemImage: "clock").foregroundStyle(.secondary)
     } else if let next = model.nextBackup {
       Label("Next backup: \(next <= .now ? "within an hour" : next.formatted(date: .abbreviated, time: .omitted))", systemImage: "clock").foregroundStyle(.secondary)
+    }
+  }
+
+  @ViewBuilder private var updateStatus: some View {
+    if let version = model.availableUpdate {
+      HStack(spacing: 6) {
+        Label("Version \(version) is available.", systemImage: "arrow.down.circle").foregroundStyle(.secondary)
+        Link("See What’s New…", destination: Updates.page)
+      }
+    } else if model.updateChoice == nil, model.latest != nil {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Want to know when a new version is out? The app would ask GitHub once a day. It sends nothing about your reminders.")
+          .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        HStack {
+          Button("Tell Me") { model.updateChoice = true }
+          Button("No Thanks") { model.updateChoice = false }
+        }
+        .controlSize(.small)
+      }
     }
   }
 
