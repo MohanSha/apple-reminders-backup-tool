@@ -1,13 +1,15 @@
-// Restores Apple Reminders from reminders-backup.json . By default it uses the newest one in backups/.
+// Restores Apple Reminders from a backup made by backup.sh or export-reminders.swift.
 //
-//   swift scripts/restore-reminders.swift                 Preview only. Changes nothing.
-//   swift scripts/restore-reminders.swift --apply         Restore. Asks you to type RESTORE first.
+//   swift scripts/restore-reminders.swift --from /path/to/folder           Preview only. Changes nothing.
+//   swift scripts/restore-reminders.swift --from /path/to/folder --apply   Restore. Asks you to type RESTORE first.
+//
+// The folder can be one backup, or the folder that holds them all (the newest is used).
 //
 // Options (work with preview and --apply):
 //   --list "Name"            Only this list. Repeat for more lists.
 //   --open-only              Skip completed reminders.
 //   --suffix " (Restored)"   Restore into separate lists with this added to the name.
-//   --file /path/to.json     Use another backup file.
+//   --file /path/to.json     Use this backup file instead of --from.
 //
 // It only ever adds: existing reminders are never edited or deleted, and ones
 // already present are skipped, so it is safe to run again after an interruption.
@@ -18,12 +20,7 @@ func die(_ m: String) -> Never { print("Error: " + m); exit(1) }
 
 // MARK: Options
 var apply = false, openOnly = false, suffix = "", only: [String] = []
-let backups = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("backups")
-// Folders are named by date, so the last one in name order is the newest.
-let newest = ((try? FileManager.default.contentsOfDirectory(atPath: backups.path)) ?? []).sorted()
-  .map { backups.appendingPathComponent($0).appendingPathComponent("reminders-backup.json").path }
-  .last { FileManager.default.fileExists(atPath: $0) }
-var file = newest ?? ""
+var file = "", folder = ""
 var args = Array(CommandLine.arguments.dropFirst())
 func value(_ o: String) -> String { if args.isEmpty { die("\(o) needs a value") }; return args.removeFirst() }
 while !args.isEmpty {
@@ -34,12 +31,22 @@ while !args.isEmpty {
   case "--suffix": suffix = value(a)
   case "--list": only.append(value(a))
   case "--file": file = value(a)
+  case "--from": folder = value(a)
   default: die("unknown option \(a)")
   }
 }
 
 // MARK: Read backup
-if file.isEmpty { die("no backup found in \(backups.path). Use --file.") }
+if file.isEmpty {
+  if folder.isEmpty { die("say which backup to use, for example --from ~/Backups/Reminders") }
+  let base = URL(fileURLWithPath: folder), json = "reminders-backup.json"
+  // Backup folders are named by date, so the last one in name order is the newest.
+  let dated = ((try? FileManager.default.contentsOfDirectory(atPath: base.path)) ?? [])
+    .filter { $0.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]{6})?$", options: .regularExpression) != nil }.sorted()
+  let candidates = [base.appendingPathComponent(json)] + dated.reversed().map { base.appendingPathComponent($0).appendingPathComponent(json) }
+  guard let found = candidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { die("no backup found in \(folder)") }
+  file = found.path
+}
 print("Backup: \(file)\n")
 typealias Obj = [String: Any]
 guard let data = FileManager.default.contents(atPath: file) else { die("cannot read \(file)") }

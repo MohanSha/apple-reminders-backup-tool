@@ -1,5 +1,10 @@
-# Uncensored exports can contain passwords
+# Backups hold personal data and don't belong in this repository
+reminders-backup.json
+reminders-backup.csv
+*.ics
+backups/
 full-backups/
+.partial-*
 .DS_Store
 *.swp
 .build/

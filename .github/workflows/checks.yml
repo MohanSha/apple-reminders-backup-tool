@@ -7,19 +7,17 @@ permissions:
   contents: read
 jobs:
   checks:
-    # Copies used for personal backups don't need to spend CI minutes.
-    if: github.repository == 'MohanSha/apple-reminders-backup-tool'
     runs-on: macos-15
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: No personal backups in this repository
         run: |
-          if [ -n "$(git ls-files backups full-backups)" ]; then
-            echo "Remove backups/ from this change. It holds personal data."; exit 1
+          if git ls-files | grep -E '(^|/)(reminders-backup\.(json|csv)|[^/]+\.ics)$'; then
+            echo "Remove these backup files. They hold personal data."; exit 1
           fi
       - name: Shell script syntax
-        run: bash -n scripts/monthly-backup.sh
+        run: bash -n scripts/backup.sh
       - name: Swift scripts compile
         run: |
           swiftc -typecheck scripts/export-reminders.swift

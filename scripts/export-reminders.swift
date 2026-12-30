@@ -1,12 +1,11 @@
 // Exports the open reminders in every Apple Reminders list to JSON, CSV and .ics.
 // Completed reminders are left out. Only reads Reminders.
 //
-//   swift scripts/export-reminders.swift          Write to backups/<date>/ with passwords blanked (safe to commit).
-//   swift scripts/export-reminders.swift --full   Write to full-backups/<date>/ uncensored (ignored by git).
+//   swift scripts/export-reminders.swift --out /path/to/new-folder
 //
-// Options:
+// An existing backup is never overwritten. Options:
 //   --include-completed      Also export completed reminders.
-//   --out /path/to/folder    Write somewhere else. An existing backup is never overwritten.
+//   --full                   Keep passwords. Otherwise labelled ones are blanked.
 import EventKit
 import Foundation
 
@@ -22,10 +21,8 @@ while !args.isEmpty {
   default: die("unknown option \(a)")
   }
 }
-let today = DateFormatter(); today.locale = Locale(identifier: "en_US_POSIX"); today.dateFormat = "yyyy-MM-dd"
-let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let out = outPath.map { URL(fileURLWithPath: $0) }
-  ?? root.appendingPathComponent(full ? "full-backups" : "backups").appendingPathComponent(today.string(from: Date()))
+guard let outPath else { die("say where to save the backup, for example --out ~/Backups/Reminders/today") }
+let out = URL(fileURLWithPath: outPath)
 if FileManager.default.fileExists(atPath: out.appendingPathComponent("reminders-backup.json").path) {
   die("a backup already exists in \(out.path). Move it or use --out.")
 }
@@ -143,4 +140,4 @@ let doc: [String: Any] = ["exportedAt": iso.string(from: Date()), "timeZone": Ti
 try JSONSerialization.data(withJSONObject: doc, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]).write(to: out.appendingPathComponent("reminders-backup.json"))
 try rows.write(to: out.appendingPathComponent("reminders-backup.csv"), atomically: true, encoding: .utf8)
 print("Exported \(items.count) \(includeCompleted ? "" : "open ")reminders from \(cals.count) lists to \(out.path)")
-print(full ? "Full copy: may contain passwords. Do not commit or share it." : "\(redacted) password values blanked.")
+print(full ? "Full copy: may contain passwords. Do not share it." : "\(redacted) password values blanked.")

@@ -1,38 +1,35 @@
 # Guide for coding agents
 
-Two standalone Swift scripts using EventKit, and a shell script that runs them monthly. No package, no dependencies. See `README.md` for usage.
+Two standalone Swift scripts using EventKit, and a shell script that ties them together. No package, no dependencies. See `README.md` for usage.
 
 - `scripts/export-reminders.swift`: Reminders to JSON, CSV and .ics. Open reminders only, unless `--include-completed`.
 - `scripts/restore-reminders.swift`: JSON to Reminders
-- `scripts/monthly-backup.sh`: export, check, replace the old backup, commit and push.
-- `backups/<yyyy-mm-dd>/`: only the newest backup, passwords blanked. Older ones are in the git history.
-- `full-backups/`: uncensored, ignored by git
+- `scripts/backup.sh`: export to a folder the user names, check it, then optionally delete older backups
 - `examples/sample-backup.json`: made-up data for tests
 
-This project holds code only. People copy it into their own private repository, where `backups/` is committed.
+This project holds code only. Backups are saved outside it.
 
 ## Rules
 
 1. **Reminders on this Mac are someone's real data.** Never run `--apply`, or delete or edit reminders or lists, unless the user asks for it in that request.
-2. Never commit `full-backups/`, and never commit `backups/` to the public project. Never make a repository that holds backups public, not even after deleting them, because they stay in its history. Never paste backup contents into issues, logs or other services.
+2. Backups stay local. Don't add uploading, syncing or Git steps to the scripts. Never commit a backup, or paste its contents into issues, logs or other services.
 3. Export must stay read-only. Restore must stay add-only, preview by default, with the typed `RESTORE` confirmation.
-4. Don't edit committed backups by hand. `monthly-backup.sh` replaces them, and must only remove the old one after the new one passes every check. Never rewrite git history: it holds the older backups.
+4. Deleting old backups is permanent. Do it only with `--keep`, only after the new backup passed every check, and only for files this tool makes.
 5. Changes to the JSON must stay readable by the restore script, including for old backups. Add optional keys rather than renaming.
 
 ## Checks after a change
 
 ```bash
-bash -n scripts/monthly-backup.sh
+bash -n scripts/backup.sh
 swiftc -typecheck scripts/export-reminders.swift
 swiftc -typecheck scripts/restore-reminders.swift
-swift scripts/export-reminders.swift --out "$(mktemp -d)"
 swift scripts/restore-reminders.swift --file examples/sample-backup.json
-swift scripts/restore-reminders.swift --suffix " (Restored)"
+T=$(mktemp -d) && scripts/backup.sh "$T" && swift scripts/restore-reminders.swift --from "$T" --suffix " (Restored)"
 ```
 
 - The number of reminders must match across JSON, CSV rows and `BEGIN:VTODO` in the .ics files.
-- The last command needs a backup in `backups/`. It previews every reminder as new. Both restore commands build each reminder in memory and compare it with the backup, so they must print `Check against backup: OK`.
-- Test `monthly-backup.sh` in a clone whose `origin` is a local bare repo, never against GitHub. Cover a normal run, a second run on the same day, an old backup that includes completed reminders, a much larger old backup, a rejected push, and a stray file in `backups/`.
+- Both restore commands build each reminder in memory and compare it with the backup, so they must print `Check against backup: OK`.
+- Also test `backup.sh` with: a path with spaces, a relative path, a missing parent folder, two runs on one day, `--keep`, a much larger last backup, and extra files in an old backup.
 - For a real round trip (only with the user's OK): create a uniquely named list, export with `--out`, delete that list by its ID, restore with `--file` and `--list`, and compare. Export before and after to show the real lists didn't change.
 
 ## JSON format
@@ -70,9 +67,7 @@ Reminder:
 | `no access` | Permission is given per app (Terminal, iTerm, editor). Allow the one running the script. |
 | `Check against backup: N problems` | A field didn't survive conversion. The restore refuses to run. Fix `build()`. |
 | `a backup already exists` | Intended. Use `--out`. |
-| `FAILED: ... The old backup was kept` | A check in `monthly-backup.sh` stopped it. The message says which. Don't use `--force` without asking the owner. |
-| `... is public` | Working as intended. Backups must go to a private repository. |
-| `committed on this Mac but not pushed` | Network or GitHub sign-in. Run `git push`. |
+| `FAILED: ... Earlier backups were not changed` | A check in `backup.sh` stopped it. The message says which. Don't use `--force` without asking the owner. |
 | Restore stopped midway | Run it again. It skips what was already added. |
 
 ## Ideas

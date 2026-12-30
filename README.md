@@ -1,51 +1,41 @@
 # Apple Reminders Backup
 
-Back up Apple Reminders to plain JSON, CSV and calendar files, restore them, and keep a monthly copy in a private GitHub repository. Three small scripts for macOS, with no dependencies beyond Apple's command line tools.
+Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Three small scripts for macOS, with no dependencies beyond Apple's command line tools.
 
+- **Local only:** backups are saved where you choose, and the scripts never upload anything
 - **Full detail:** lists, notes, due dates, repeat schedules, priorities and alerts, including location alerts
 - **Safe by default:** export only reads, and restore only adds, after a preview and a typed confirmation
 - **Password blanking:** values on lines such as `Password: ...` are replaced with `[REDACTED]`
-
-> [!WARNING]
-> Your backups are personal. Keep them in a **private** repository. Don't fork this one for that: a fork of a public repository is public too.
 
 ## Get started
 
 You need macOS 14 or later and Apple's command line tools (`xcode-select --install`).
 
-1. Create an **empty private** repository on GitHub, without a README.
-2. Copy this project into it:
+```bash
+git clone https://github.com/MohanSha/apple-reminders-backup-tool.git
+cd apple-reminders-backup-tool
+```
 
-   ```bash
-   git clone https://github.com/MohanSha/apple-reminders-backup-tool.git my-reminders
-   cd my-reminders
-   git remote set-url origin git@github.com:YOU/YOUR-PRIVATE-REPO.git
-   git push -u origin main
-   ```
+## Back up
 
-3. Make your first backup:
+Give the folder where backups should be saved:
 
-   ```bash
-   scripts/monthly-backup.sh
-   ```
+```bash
+scripts/backup.sh ~/Documents/RemindersBackup
+```
 
 macOS asks for access to Reminders the first time. If you missed it, turn it on in System Settings > Privacy & Security > Reminders for the app you ran the script from.
 
-Don't need GitHub? Run only the export below. It works from any folder.
-
-## Export
-
-```bash
-swift scripts/export-reminders.swift
-```
-
-This writes open reminders to `backups/<date>/` and never overwrites an existing backup.
+Each run adds a dated folder, such as `2026-01-31`. The backup is checked before it is saved, and earlier backups are never overwritten. If the folder you name doesn't exist, it is created, but the folder above it must exist. Put quotes around a path with spaces, such as `"/Volumes/My Drive/Reminders"`.
 
 | Option | What it does |
 |---|---|
-| `--include-completed` | Also exports completed reminders |
-| `--full` | Keeps passwords. Writes to `full-backups/`, which git ignores. |
-| `--out path/to/folder` | Writes somewhere else |
+| `--keep 12` | Keeps the newest 12 backups and **permanently deletes** older ones. Without this, all are kept. |
+| `--include-completed` | Also backs up completed reminders |
+| `--full` | Keeps passwords instead of blanking them |
+| `--force` | Accepts a backup with over 20% fewer open reminders than the last one, which otherwise stops as a precaution |
+
+### What you get
 
 | File | Use |
 |---|---|
@@ -53,28 +43,36 @@ This writes open reminders to `backups/<date>/` and never overwrites an existing
 | `reminders-backup.csv` | One row per reminder, for Excel or Numbers |
 | `calendar-files/*.ics` | One file per list, for other task apps. No location alerts. |
 
-Password blanking only catches labelled values, so avoid keeping passwords in Reminders.
+### Privacy
+
+Backups are not encrypted, so choose a folder only you can open. If the folder is synced by iCloud Drive, Dropbox or similar, that service will upload the backups. Password blanking only catches labelled values such as `Password: ...`.
+
+### Run it on a schedule
+
+Use any scheduler that has access to Reminders and to the folder, with the same command. With `cron` or `launchd`, macOS may block access to Reminders, and that setup is untested.
 
 ## Restore
 
-Preview first. This changes nothing:
+Preview first. This changes nothing, and uses the newest backup in the folder:
 
 ```bash
-swift scripts/restore-reminders.swift
+swift scripts/restore-reminders.swift --from ~/Documents/RemindersBackup
 ```
 
 Then restore. You have to type `RESTORE` to confirm:
 
 ```bash
-swift scripts/restore-reminders.swift --apply
+swift scripts/restore-reminders.swift --from ~/Documents/RemindersBackup --apply
 ```
+
+For an older backup, give its dated folder instead.
 
 | Option | What it does |
 |---|---|
 | `--list "Name"` | Only this list. Repeat it for more lists. |
 | `--open-only` | Skips completed reminders |
 | `--suffix " (Restored)"` | Restores into separate new lists |
-| `--file path/to/reminders-backup.json` | Uses a specific backup instead of the newest |
+| `--file path/to/reminders-backup.json` | Uses a specific file instead of `--from` |
 
 Existing reminders are never edited or deleted, and ones already there are skipped. Try one list with `--suffix` before relying on a full restore.
 
@@ -83,18 +81,6 @@ To see how a restore looks without a backup of your own, preview the sample:
 ```bash
 swift scripts/restore-reminders.swift --file examples/sample-backup.json
 ```
-
-## Monthly backup
-
-`scripts/monthly-backup.sh` exports, checks the result, replaces the old backup and pushes. It stops and keeps the old backup if:
-
-- the GitHub repository is public
-- the files are incomplete, or the restore preview finds problems
-- there are over 20% fewer open reminders than last time (use `--force` if that is expected)
-
-Older backups stay in the git history.
-
-Run it with any scheduler that has access to Reminders and to the project folder. It has been tested as a scheduled task in the Claude desktop app. With `cron` or `launchd`, macOS may block access to Reminders, and that setup is untested.
 
 ## Limits
 

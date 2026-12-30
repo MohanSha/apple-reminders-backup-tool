@@ -10,7 +10,7 @@ Thanks for helping. For anything larger than a small fix, please open an issue f
 2. Run the checks:
 
    ```bash
-   bash -n scripts/monthly-backup.sh
+   bash -n scripts/backup.sh
    swiftc -typecheck scripts/export-reminders.swift
    swiftc -typecheck scripts/restore-reminders.swift
    swift scripts/restore-reminders.swift --file examples/sample-backup.json
@@ -18,4 +18,4 @@ Thanks for helping. For anything larger than a small fix, please open an issue f
 
    The last one is a preview and must print `Check against backup: OK`. GitHub can't run it, because it needs access to Reminders.
 3. Update the README if the behaviour changes, and add a line to `CHANGELOG.md`.
-4. Make sure `backups/` isn't part of your change.
+4. Make sure no backup is part of your change.
