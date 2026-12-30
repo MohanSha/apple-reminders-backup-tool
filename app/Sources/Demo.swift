@@ -7,6 +7,7 @@ enum Demo {
   static let args = CommandLine.arguments
   /// So only one row opens its restore question.
   @MainActor static var didPick = false
+  @MainActor private static var hasStarted = false
   /// The backup limit each time the schedule was updated.
   @MainActor static var limitsAtSchedule: [Int] = []
 
@@ -53,7 +54,42 @@ enum Demo {
 
   /// --demo <overview|problem|backup|restore|welcome|settings|custom|blocked|update|asks|hover|pick|picked> <light|dark>
   @MainActor static func start(_ model: AppModel) {
+    guard !hasStarted else { return }  // The window was closed and opened again.
+    hasStarted = true
     if let i = args.firstIndex(of: "--live"), args.count > i + 2 { return live(model, args[i + 1], args[i + 2]) }
+    if let i = args.firstIndex(of: "--tray-test"), args.count > i + 1 {
+      Task {
+        @MainActor func state(_ what: String) async {
+          try? await Task.sleep(for: .seconds(1.2))
+          let policy = NSApp.activationPolicy() == .regular ? "Dock icon" : "no Dock icon"
+          print(what, "| window:", MenuBar.hasWindow, "|", policy, "| stays running:", model.staysRunning, "| starts at login:", FileManager.default.fileExists(atPath: MenuBar.file.path))
+        }
+        setvbuf(stdout, nil, _IONBF, 0)
+        await model.use(URL(fileURLWithPath: args[i + 1]))
+        await state("window open")
+        for w in NSApp.windows where w.styleMask.contains(.titled) { w.close() }
+        await state("window closed")
+        await model.backUp()
+        await state("backed up from the menu bar, \(model.backups.count) saved, icon: \(model.menuBarState)")
+        if args.contains("--drag-out") { model.showsMenuBar = false; await state("dragged out (should have quit)") }
+        MenuBar.showInDock()
+        NSApp.windows.first { $0.styleMask.contains(.titled) }?.makeKeyAndOrderFront(nil)
+        await state("window opened again")
+        model.showsMenuBar = false
+        await state("switched off")
+        model.showsMenuBar = true
+        await state("switched on")
+        model.schedule.frequency = .off
+        await state("automatic backups off")
+        model.schedule.frequency = .weekly
+        await state("weekly again")
+        if args.contains("--leave") { return }
+        try? Scheduled.update(on: false)
+        try? MenuBar.startAtLogin(false)
+        exit(0)
+      }
+      return
+    }
     if let i = args.firstIndex(of: "--folder-test"), args.count > i + 1 {
       Task {
         limitsAtSchedule = []

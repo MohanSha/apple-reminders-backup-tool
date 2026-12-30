@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (not released yet)
+
+- Menu bar icon that shows automatic backups are on, with the last and next backup. It changes when a backup is running or has failed. Turn it off in Settings.
+- With the icon on, closing the window no longer quits the app
+
 ## 1.2.0 (2026-12-30)
 
 - Restore a single reminder from any backup

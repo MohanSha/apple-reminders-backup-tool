@@ -1,14 +1,48 @@
 import SwiftUI
 
-/// Sets the theme before the first window appears, so it never flashes the wrong one.
 final class AppDelegate: NSObject, NSApplicationDelegate {
-  func applicationWillFinishLaunching(_ notification: Notification) { Appearance.saved.apply() }
-  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+  /// Sets the theme before the first window appears, so it never flashes the wrong one.
+  func applicationWillFinishLaunching(_ notification: Notification) {
+    Appearance.saved.apply()
+    if MenuBar.startedAtLogin { NSApp.setActivationPolicy(.accessory) }
+  }
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    AppModel.shared.start()
+    if MenuBar.startedAtLogin {
+      guard AppModel.shared.staysRunning else { return NSApp.terminate(nil) }
+      for w in NSApp.windows where w.styleMask.contains(.titled) { w.close() }
+    }
+    #if TESTING
+    if MenuBar.startedAtLogin { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { print("started at login, window: \(MenuBar.hasWindow)"); fflush(stdout) } }
+    if CommandLine.arguments.contains("--open-menu") {
+      func button(_ v: NSView) -> NSStatusBarButton? { v as? NSStatusBarButton ?? v.subviews.lazy.compactMap(button).first }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { NSApp.windows.lazy.compactMap { $0.contentView.flatMap(button) }.first?.performClick(nil) }
+    }
+    #endif
+    NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { _ in
+      // The window still counts as open until this returns.
+      DispatchQueue.main.async {
+        if AppModel.shared.staysRunning && !MenuBar.hasWindow { NSApp.setActivationPolicy(.accessory) }
+      }
+    }
+  }
+
+  /// Opening the app from Finder while only its menu bar icon is showing.
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    NSApp.setActivationPolicy(.regular)
+    #if TESTING
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { print("reopened, window: \(MenuBar.hasWindow)"); fflush(stdout) }
+    #endif
+    return true
+  }
+
+  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppModel.shared.staysRunning }
 }
 
 struct RemindersBackupApp: App {
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-  @State private var model = AppModel()
+  @State private var model = AppModel.shared
 
   var body: some Scene {
     Window("Reminders Backup", id: "main") {
@@ -43,6 +77,11 @@ struct RemindersBackupApp: App {
       }
     }
     Settings { SettingsView().environment(model) }
+    MenuBarExtra(isInserted: $model.showsMenuBar) {
+      MenuBarMenu().environment(model)
+    } label: {
+      Image(nsImage: MenuBar.icon(model.menuBarState)).accessibilityLabel(model.menuBarState.label)
+    }
   }
 }
 
@@ -106,6 +145,10 @@ struct SettingsView: View {
               Link("Open System Settings…", destination: URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
             }
           }
+        }
+        Toggle(isOn: $model.showsMenuBar) {
+          Text("Show in menu bar")
+          Text("Shows that automatic backups are on, also when the window is closed.")
         }
         LabeledContent("Backups to keep") { NumberField(title: "Backups to keep", value: $model.keep, range: 1...999) }
       } footer: {

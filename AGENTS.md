@@ -49,6 +49,8 @@ X="app/build/testing/Reminders Backup.app/Contents/MacOS/RemindersBackup"
 - `--schedule-test` checks when backups are due. `--scheduled` is what macOS runs every hour: it backs up if one is due, then quits.
 - `--folder-test <folder>` chooses a folder as the app would, and prints the backup limit before and after. Use a folder of made-up backups.
 - `Updates.swift` makes the app's only network request. Keep it off until the user turns it on, and never send anything about them. To test it, start a local server and set `UPDATE_URL`.
+- `MenuBar.swift` has the menu bar icon. While it shows, closing the window leaves the app running without a Dock icon (`AppModel.staysRunning`). A second LaunchAgent opens it at login with `--menu-bar` and no window. Only its file is written, because loading it at once would open a second copy.
+- `--tray-test <empty folder> --agent-test` closes the window, backs up and switches the icon off and on. Add `--open-menu` to `--menu-bar` to open the menu for a picture.
 - `--alerts` lists the test app's notifications. They are quiet and don't ask for permission. To cause one, set the test app's `folder` to a missing path and `lastBackup` to over a week ago with `defaults write`, then run `--scheduled`.
 - The hourly check quits as soon as it's done, so wait for anything macOS does in the background, such as removing a notification.
 - `--agent-test <empty folder>` turns the background item on and off. The test app has no Reminders permission of its own there, so "doesn't have access" is the expected report.

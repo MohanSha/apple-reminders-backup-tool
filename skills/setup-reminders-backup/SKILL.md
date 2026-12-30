@@ -44,6 +44,7 @@ Run only the lines for what the user asked for:
 | Every 3 days | `frequency custom`, then `customCount -int 3`, then `customUnit days` (or `weeks`, `months`) |
 | Backups to keep | `keep -int 20` |
 | Include completed reminders | `includeCompleted -bool true` |
+| Hide the menu bar icon (version 1.3.0 or later) | `showInMenuBar -bool false` |
 | Keep passwords readable | `blankPasswords -bool false` |
 
 Two of these can cost the user something, so make sure they know. If they asked for it themselves, that counts as a yes.
@@ -62,7 +63,7 @@ Ask which way they'd like:
 
 ### Download
 
-1. If they're updating, ask them to quit Reminders Backup.
+1. If they're updating, ask them to quit Reminders Backup. If its icon is in the menu bar, they quit it from there. Closing the window isn't enough.
 2. Open the download in the user's browser. Don't use `curl` for it: files from `curl` skip macOS's own check of downloaded apps, and that decision belongs to the user.
 
    ```bash
@@ -128,7 +129,7 @@ If none of these helps, suggest [Discussions](https://github.com/MohanSha/apple-
 
 ## Remove it
 
-1. In Settings, the user sets **Back up automatically** to **Off**. This removes the background check.
+1. In Settings, the user sets **Back up automatically** to **Off**. This removes the background check, and the menu bar icon at login.
 2. They quit the app and move it from Applications to the Trash.
 
 If the app was deleted before step 1, remove the leftover background check. Ask first:
@@ -136,6 +137,7 @@ If the app was deleted before step 1, remove the leftover background check. Ask 
 ```bash
 launchctl bootout "gui/$(id -u)/io.github.mohansha.reminders-backup.agent"
 rm -f ~/Library/LaunchAgents/io.github.mohansha.reminders-backup.agent.plist
+rm -f ~/Library/LaunchAgents/io.github.mohansha.reminders-backup.menubar.plist
 ```
 
 Keep the backup folder unless the user asks you to delete it. It may be the only copy of deleted reminders.

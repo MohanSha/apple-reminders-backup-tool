@@ -75,13 +75,14 @@ The agent installs the app, sets your schedule and checks the first backup. You 
 - Restore the lists you choose, after seeing what would be added, or just one reminder
 - Automatic backups: every week, or daily, monthly or a custom interval, even when the app is closed
 - A notification if an automatic backup fails
+- A menu bar icon that shows backups are on, with the last and next backup (from version 1.3.0)
 - In Settings: light, dark or system appearance, backup folder, schedule, how many backups to keep, completed reminders and password blanking
 
 The app keeps the newest 10 backups and **permanently deletes** older ones after each new backup. Change the number in Settings.
 
 For automatic backups, the app adds a background item that checks once an hour whether a backup is due. It appears in System Settings > General > Login Items. If a backup can't run, you get a notification, then one a week until it's fixed. The app's main screen says why. Before you delete the app, set **Back up automatically** to **Off** to remove the item.
 
-To update, quit the app and replace it with the new version. macOS may ask for Reminders access again.
+To update, quit the app and replace it with the new version. If its icon is in the menu bar, quit it from there, because closing the window isn't enough. macOS may ask for Reminders access again.
 
 ## Build it yourself
 

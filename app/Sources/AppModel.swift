@@ -58,6 +58,20 @@ final class AppModel {
   private(set) var availableUpdate: String?
   /// The answer to Check for Updates in the menu.
   var updateAnswer: String?
+  var showsMenuBar: Bool {
+    didSet {
+      guard showsMenuBar != oldValue else { return }
+      UserDefaults.standard.set(showsMenuBar, forKey: MenuBar.enabledKey)
+      updateSchedule()
+      // Dragged out of the menu bar with no window open. Otherwise the app would keep running unseen.
+      if !showsMenuBar && !MenuBar.hasWindow && !demo { NSApp.terminate(nil) }
+    }
+  }
+  /// Closing the window leaves the menu bar icon, but only while there's something for it to show.
+  var staysRunning: Bool { !demo && showsMenuBar && isReady && schedule.frequency != .off }
+  var menuBarState: MenuBar.State {
+    isBackingUp ? .backingUp : scheduleProblem != nil || scheduleNeedsApproval || folderMissing ? .problem : .working
+  }
   /// Notifications are wanted here, but turned off in System Settings.
   private(set) var notificationsBlocked = false
   /// Why the last scheduled backup didn't happen.
@@ -82,6 +96,18 @@ final class AppModel {
   @ObservationIgnored var demo = false
   @ObservationIgnored private var isNewFolder = false
 
+  static let shared = AppModel()
+
+  /// Keeps the menu bar icon up to date when no window is open.
+  func start() {
+    let update: @Sendable (Notification) -> Void = { _ in Task { @MainActor in await AppModel.shared.reload() } }
+    DistributedNotificationCenter.default().addObserver(forName: Scheduled.finished, object: nil, queue: .main, using: update)
+    NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main, using: update)
+    NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil, queue: .main, using: update)
+    NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didUnmountNotification, object: nil, queue: .main, using: update)
+    Task { await reload() }
+  }
+
   init() {
     let d = UserDefaults.standard
     folder = d.string(forKey: "folder").map { URL(fileURLWithPath: $0) }
@@ -90,6 +116,7 @@ final class AppModel {
     schedule = .saved
     notifyFailures = Alerts.isOn
     updateChoice = Updates.isOn
+    showsMenuBar = MenuBar.isOn
     availableUpdate = Updates.available
     includeCompleted = d.bool(forKey: "includeCompleted")
     blankPasswords = d.object(forKey: "blankPasswords") as? Bool ?? true
@@ -220,7 +247,10 @@ final class AppModel {
       Task { await Alerts.clear() }
       scheduleProblem = nil
     }
-    do { try Scheduled.update(on: isReady && schedule.frequency != .off) } catch {
+    do {
+      try Scheduled.update(on: isReady && schedule.frequency != .off)
+      try MenuBar.startAtLogin(staysRunning)
+    } catch {
       scheduleProblem = "macOS couldn’t turn on automatic backups: \(error.localizedDescription)"
     }
     scheduleNeedsApproval = isReady && schedule.frequency != .off && Scheduled.needsApproval

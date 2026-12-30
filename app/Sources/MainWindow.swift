@@ -13,9 +13,6 @@ struct MainWindow: View {
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
       Task { await model.reload() }
     }
-    .onReceive(DistributedNotificationCenter.default().publisher(for: Scheduled.finished).receive(on: RunLoop.main)) { _ in
-      Task { await model.reload() }
-    }
     .sheet(item: $model.restoring) { RestoreSheet(backup: $0) }
     .alert("Backup Problem", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
       Button("Close", role: .cancel) {}
