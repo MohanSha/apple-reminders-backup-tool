@@ -20,9 +20,6 @@ tiffutil -cathidpicheck "$work/background.png" "$work/background@2x.png" -out "$
 
 hdiutil create -quiet -volname "$name" -srcfolder "$work/image" -fs HFS+ -format UDRW -size 40m "$work/edit.dmg"
 hdiutil attach "$work/edit.dmg" -quiet -noautoopen -mountpoint "$volume"
-# Shows the app's icon for the disk. hdiutil leaves this file out if it's added earlier.
-cp "$app/Contents/Resources/AppIcon.icns" "$volume/.VolumeIcon.icns"
-SetFile -a C "$volume"
 # Icon positions match the drawing in dmg-background.swift. The window is 28 points taller for its title bar.
 osascript >/dev/null <<A
 with timeout of 60 seconds
@@ -55,6 +52,9 @@ end timeout
 A
 for _ in $(seq 20); do [ -s "$volume/.DS_Store" ] && break; sleep 0.5; done
 [ -s "$volume/.DS_Store" ] || { echo "Finder didn't save the window's layout." >&2; exit 1; }
+# Shows the app's icon for the disk. Added last, because hdiutil and Finder drop it if it's there earlier.
+cp "$app/Contents/Resources/AppIcon.icns" "$volume/.VolumeIcon.icns"
+SetFile -a C "$volume"
 rm -rf "$volume/.fseventsd" "$volume/.Trashes"
 sync
 for _ in 1 2 3 4 5; do hdiutil detach "$volume" -quiet && break; sleep 1; done
