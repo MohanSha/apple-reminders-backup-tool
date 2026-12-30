@@ -7,7 +7,7 @@
 
 Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups. [See how it works](https://mohansha.com/apps/reminders-backup).
 
-https://github.com/user-attachments/assets/87b3bad8-9c5c-4360-895f-35163e7af5f4
+https://github.com/user-attachments/assets/e7fa93c4-b868-47a6-83e6-9087ae9047f2
 
 - **Local only:** backups are saved where you choose, and nothing is ever uploaded
 - **Full detail:** lists, notes, due dates, repeat schedules, priorities and alerts, including location alerts
