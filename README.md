@@ -5,7 +5,7 @@
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-blue)
 [![Free for personal use](https://img.shields.io/badge/license-free%20for%20personal%20use-blue)](LICENSE)
 
-Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups. [See how it works](https://reminders-backup.mohansha.workers.dev).
+Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups. [See how it works](https://mohansha.com/apps/reminders-backup).
 
 <img src="docs/demo.gif" alt="Demo: backing up with one click, looking through a list in the new backup, then restoring 18 missing reminders" width="820">
 
