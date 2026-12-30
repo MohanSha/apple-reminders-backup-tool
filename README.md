@@ -75,7 +75,7 @@ The agent installs the app, sets your schedule and checks the first backup. You 
 - Restore the lists you choose, after seeing what would be added, or just one reminder
 - Automatic backups: every week, or daily, monthly or a custom interval, even when the app is closed
 - A notification if an automatic backup fails
-- A menu bar icon that shows backups are on, with the last and next backup (from version 1.3.0)
+- A menu bar icon that shows backups are on, with the last and next backup
 - In Settings: light, dark or system appearance, backup folder, schedule, how many backups to keep, completed reminders and password blanking
 
 The app keeps the newest 10 backups and **permanently deletes** older ones after each new backup. Change the number in Settings.
@@ -206,7 +206,7 @@ These are plans, not promises, and there are no dates. Comment on an issue if yo
 - [ ] [Build releases on GitHub, so downloads can be verified](https://github.com/MohanSha/apple-reminders-backup-tool/issues/5)
 
 **Later: nicer to use**
-- [ ] [An optional menu bar icon](https://github.com/MohanSha/apple-reminders-backup-tool/issues/4)
+- [x] [An optional menu bar icon](https://github.com/MohanSha/apple-reminders-backup-tool/issues/4)
 - [ ] [Translations](https://github.com/MohanSha/apple-reminders-backup-tool/issues/3)
 
 **If enough people use it**
