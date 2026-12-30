@@ -74,7 +74,7 @@ const tabs = [...document.querySelectorAll("[role=tab]")];
 const panel = document.querySelector("#shot");
 const image = panel.querySelector("img");
 const dark = panel.querySelector("source");
-const sizes = { overview: [1880, 1280], backup: [1640, 1184], restore: [1880, 1280], settings: [1000, 852] };
+const sizes = { overview: [1880, 1280], backup: [1640, 1184], restore: [1880, 1280], settings: [1000, 928] };
 
 function select(tab, focus) {
   for (const t of tabs) {
