@@ -35,7 +35,7 @@ function seo(): Plugin {
             license: `${repo}/blob/main/LICENSE`,
             isAccessibleForFree: true,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-            author: { "@type": "Person", name: "MohanSha", url: "https://github.com/MohanSha" },
+            author: { "@type": "Person", name: "Mohan Sha", url: "https://me.mohansha.workers.dev/", sameAs: "https://github.com/MohanSha" },
             sameAs: repo,
           },
           {
