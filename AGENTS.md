@@ -60,7 +60,7 @@ X="app/build/testing/Reminders Backup.app/Contents/MacOS/RemindersBackup"
 - Check every screen in light and dark. Use system colors and text styles. List colors are the only custom ones.
 - `--live <folder> <picture>` runs a real backup through the interface. Its picture shows real data, so never commit it.
 - `--media <folder>` makes every picture in `docs/`, including `demo.gif` and `social-preview.png`, from made-up data. Don't use other apps while it runs (about 30 seconds). Rename `sheet-*.png` to `restore-*.png`. The social preview is uploaded by hand in the repository's settings.
-- The license is PolyForm Noncommercial from the version after 1.3.0, so don't call the project open source or MIT. The site describes the released version: change its wording with the first release under the new license.
+- The license is PolyForm Noncommercial from version 1.3.1, so don't call the project open source or MIT.
 - To release: set the version in `app/Info.plist` and `CHANGELOG.md`, run `app/build.sh --release`, then attach the `.dmg` and `.zip` to a GitHub release tagged `v<version>`. It isn't notarized, so keep the **Open Anyway** steps in the README and release notes.
 - `app/dmg.sh` makes the disk image, and `app/dmg-background.swift` draws its background. The icon positions are in both, so change them together. Finder draws the names in black, also in dark mode, so keep light or mid tones behind them. Its shortcut opens the settings page with **Open Anyway**.
 - Target macOS 14. Don't use newer APIs without an availability check.

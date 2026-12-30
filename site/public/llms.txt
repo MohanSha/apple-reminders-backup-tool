@@ -1,6 +1,6 @@
 # Reminders Backup
 
-> A free, open source Mac app that saves dated copies of Apple Reminders to a folder on the user's Mac, and restores reminders that were deleted by accident. It runs every week by default and never uploads anything.
+> A Mac app, free for personal use, that saves dated copies of Apple Reminders to a folder on the user's Mac, and restores reminders that were deleted by accident. It runs every week by default and never uploads anything.
 
 Key facts:
 
@@ -13,7 +13,7 @@ Key facts:
 - It saves lists, titles, notes, due dates, repeat schedules, priorities and alerts, including location alerts. It can't save tags, flags, sections, images, list groups or subtask links, because Apple doesn't give other apps access to them.
 - Apple hasn't checked the app, so macOS blocks it the first time. The user allows it in System Settings > Privacy & Security > Open Anyway. They should do this themselves.
 - A menu bar icon shows that automatic backups are on. With it, closing the window doesn't quit the app. It can be turned off in Settings.
-- MIT license. Not affiliated with Apple.
+- Free for personal and other noncommercial use, under the PolyForm Noncommercial License 1.0.0. The code is public but not open source. Version 1.3.0 and earlier are under the MIT license. Not affiliated with Apple.
 
 ## Install and set up
 
