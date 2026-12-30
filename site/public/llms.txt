@@ -12,6 +12,7 @@ Key facts:
 - By default it backs up open reminders every week and keeps the newest 10 backups. Older ones are permanently deleted. The schedule, limit and folder can be changed.
 - It saves lists, titles, notes, due dates, repeat schedules, priorities and alerts, including location alerts. It can't save tags, flags, sections, images, list groups or subtask links, because Apple doesn't give other apps access to them.
 - Apple hasn't checked the app, so macOS blocks it the first time. The user allows it in System Settings > Privacy & Security > Open Anyway. They should do this themselves.
+- A menu bar icon shows that automatic backups are on. With it, closing the window doesn't quit the app. It can be turned off in Settings.
 - MIT license. Not affiliated with Apple.
 
 ## Install and set up

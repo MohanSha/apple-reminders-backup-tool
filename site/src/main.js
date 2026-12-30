@@ -1,5 +1,5 @@
 // Change this with each release.
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const REPO = "https://github.com/MohanSha/apple-reminders-backup-tool";
 for (const a of document.querySelectorAll("[data-download]")) a.href = `${REPO}/releases/download/v${VERSION}/Reminders-Backup-${VERSION}.dmg`;
 
@@ -74,7 +74,7 @@ const tabs = [...document.querySelectorAll("[role=tab]")];
 const panel = document.querySelector("#shot");
 const image = panel.querySelector("img");
 const dark = panel.querySelector("source");
-const sizes = { overview: [1880, 1280], backup: [1640, 1184], restore: [1880, 1280], settings: [1000, 928] };
+const sizes = { overview: [1880, 1280], backup: [1640, 1184], restore: [1880, 1280], settings: [1000, 1158] };
 
 function select(tab, focus) {
   for (const t of tabs) {
