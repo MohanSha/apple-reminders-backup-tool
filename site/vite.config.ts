@@ -8,7 +8,7 @@ const repo = "https://github.com/MohanSha/apple-reminders-backup-tool";
 const pages = { index: "index.html", "recover-deleted-reminders": "recover-deleted-reminders.html" };
 
 /** Data for search engines and a sitemap, made from the page itself so they always match what visitors read. */
-function seo(): Plugin {
+function seo(copy: boolean): Plugin {
   const plain = (html: string) =>
     html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   return {
@@ -73,6 +73,7 @@ function seo(): Plugin {
       return add(data);
     },
     generateBundle() {
+      if (copy) return;  // Search engines should list the main site only.
       const today = new Date().toISOString().slice(0, 10);
       const urls = Object.entries(pages).map(([name, file]) => {
         const changed = execSync(`git log -1 --format=%cs -- ${file}`).toString().trim() || today;
@@ -84,10 +85,32 @@ function seo(): Plugin {
   };
 }
 
+/** GitHub Pages serves the copy from a folder and has no _headers file, so links get the folder and the rules move into the page. */
+function pagesCopy(base: string): Plugin {
+  return {
+    name: "pages-copy",
+    enforce: "post",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        const policy = /Content-Security-Policy: (.*)/.exec(readFileSync("public/_headers", "utf8"))?.[1].replace(/;\s*frame-ancestors[^;]*/, "");
+        return {
+          html: html.replace(/(<a [^>]*href=")\/(?!\/)/g, (whole, start) => (whole.includes(base) ? whole : start + base)),
+          tags: [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: policy }, injectTo: "head-prepend" }],
+        };
+      },
+    },
+  };
+}
+
 // Fixed file names, with no hash: a deploy removes the old files, so a visitor with the previous page still open
 // or cached would otherwise ask for a style file that is gone. Cloudflare has browsers check for changes each time.
-export default defineConfig({
-  plugins: [cloudflare(), seo()],
+// "vite build --mode pages" makes the GitHub Pages copy in dist/. Everything else is for Cloudflare, the main site.
+export default defineConfig(({ mode }) => {
+  const copy = mode === "pages", base = copy ? "/apple-reminders-backup-tool/" : "/";
+  return {
+  base,
+  plugins: copy ? [seo(true), pagesCopy(base)] : [cloudflare(), seo(false)],
   build: {
     rollupOptions: {
       input: pages,
@@ -99,4 +122,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });

@@ -1,5 +1,7 @@
 // Change this with each release.
 const VERSION = "1.2.0";
+// "/" on Cloudflare, and the repository's folder on GitHub Pages.
+const BASE = import.meta.env.BASE_URL;
 const REPO = "https://github.com/MohanSha/apple-reminders-backup-tool";
 for (const a of document.querySelectorAll("[data-download]")) a.href = `${REPO}/releases/download/v${VERSION}/Reminders-Backup-${VERSION}.dmg`;
 
@@ -82,8 +84,8 @@ function select(tab, focus) {
     t.tabIndex = t === tab ? 0 : -1;
   }
   const { shot, alt } = tab.dataset;
-  dark.srcset = `/img/${shot}-dark.webp`;
-  image.src = `/img/${shot}-light.webp`;
+  dark.srcset = `${BASE}img/${shot}-dark.webp`;
+  image.src = `${BASE}img/${shot}-light.webp`;
   [image.width, image.height] = sizes[shot];
   image.alt = alt;
   panel.dataset.shot = shot;
@@ -101,7 +103,7 @@ tabs.forEach((tab, i) => {
 });
 // Fetched early, so switching doesn't flash.
 const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-addEventListener("load", () => tabs.slice(1).forEach((t) => (new Image().src = `/img/${t.dataset.shot}-${theme}.webp`)));
+addEventListener("load", () => tabs.slice(1).forEach((t) => (new Image().src = `${BASE}img/${t.dataset.shot}-${theme}.webp`)));
 
 // The message for AI agents.
 const copy = document.querySelector(".copy");
