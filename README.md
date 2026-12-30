@@ -18,9 +18,9 @@ Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar 
 
 You need macOS 14 or later, on Apple silicon or Intel.
 
-1. Download the zip file from the [latest release](https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest) and open it.
-2. Move **Reminders Backup** to your Applications folder.
-3. Open it. macOS blocks it, because the app isn't signed with a paid Apple Developer certificate or checked by Apple. Close the message.
+1. Download the `.dmg` file from the [latest release](https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest) and open it.
+2. Drag **Reminders Backup** to the Applications folder in the same window.
+3. Open it from your Applications folder. macOS blocks it, because the app isn't signed with a paid Apple Developer certificate or checked by Apple. Close the message.
 4. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**. You only do this once per version.
 5. Choose a backup folder and allow access to Reminders.
 

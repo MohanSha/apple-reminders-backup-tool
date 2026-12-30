@@ -3,7 +3,7 @@
 #
 #   app/build.sh             Build into app/build/
 #   app/build.sh --install   Build, then copy to /Applications
-#   app/build.sh --release   Build for Apple silicon and Intel, then zip for a GitHub release
+#   app/build.sh --release   Build for Apple silicon and Intel, then make the .dmg and .zip for a GitHub release
 #   app/build.sh --testing   Build with made-up demo data and an engine check (see AGENTS.md)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -35,7 +35,8 @@ echo "Built $app"
 if [ "$out" = build/release ]; then
   zip="$out/Reminders-Backup-$(plutil -extract CFBundleShortVersionString raw Info.plist).zip"
   rm -f "$zip"; ditto -c -k --norsrc --keepParent "$app" "$zip"
-  shasum -a 256 "$zip"
+  ./dmg.sh "$app" "${zip%.zip}.dmg"
+  (cd "$out" && shasum -a 256 *.zip *.dmg)
 fi
 if [ "$install" = yes ]; then
   target="/Applications/Reminders Backup.app"

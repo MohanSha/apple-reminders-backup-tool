@@ -2,6 +2,7 @@
 
 ## 1.0.0 (2026-12-30)
 
+- Download as a disk image: drag the app to Applications
 - Mac app with light and dark appearance, backup history, search and restore
 - Automatic backups in the app, weekly by default, keeping the newest 10
 - Export open reminders to JSON, CSV and .ics, with labelled passwords blanked
