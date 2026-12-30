@@ -7,7 +7,7 @@
 
 Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups. [See how it works](https://mohansha.com/apps/reminders-backup).
 
-<img src="docs/demo.gif" alt="Demo: backing up with one click, looking through a list in the new backup, then restoring 18 missing reminders" width="820">
+https://github.com/user-attachments/assets/87b3bad8-9c5c-4360-895f-35163e7af5f4
 
 - **Local only:** backups are saved where you choose, and nothing is ever uploaded
 - **Full detail:** lists, notes, due dates, repeat schedules, priorities and alerts, including location alerts
@@ -49,6 +49,8 @@ Set up Reminders Backup on my Mac. Follow the skill at https://github.com/MohanS
 The agent installs the app, sets your schedule and checks the first backup. You still click **Open Anyway** and allow access to Reminders yourself. The skill tells agents not to read your reminders.
 
 ## What the app does
+
+<img src="docs/demo.gif" alt="Demo: backing up with one click, looking through a list in the new backup, then restoring 18 missing reminders" width="820">
 
 <table>
   <tr>
