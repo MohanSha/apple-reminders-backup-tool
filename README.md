@@ -11,8 +11,20 @@ Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar 
 
 - **Local only:** backups are saved where you choose, and nothing is ever uploaded
 - **Full detail:** lists, notes, due dates, repeat schedules, priorities and alerts, including location alerts
-- **Safe by default:** export only reads, and restore only adds, after a preview and a typed confirmation
+- **Safe by default:** export only reads, and restore only adds, after a preview and your confirmation
 - **Password blanking:** values on lines such as `Password: ...` are replaced with `[REDACTED]`
+
+## Why this exists
+
+iCloud keeps your reminders in sync, but syncing isn't a backup. When you delete a reminder, it's [deleted on every device](https://support.apple.com/guide/icloud/create-and-delete-reminders-mmc0cd77d9/icloud) that syncs with iCloud.
+
+Apple recommends keeping an extra copy of what you store in iCloud. For reminders, though, [its instructions](https://support.apple.com/108306) only cover exporting a list on macOS Mojave (2018) or earlier. This project fills that gap.
+
+| | Good for | What it doesn't do |
+|---|---|---|
+| **Recently Deleted**, in Reminders | Undoing a recent mistake | Keep reminders for [much longer than 30 days](https://support.apple.com/guide/reminders/delete-reminders-remna83c9566/mac), or bring back an edited reminder's old text |
+| **Time Machine** | Recovering files or your whole Mac. Keep using it. | Show you individual reminders to choose from |
+| **Reminders Backup** | Keeping dated copies you can read, search and restore from | Save everything (see [Limits](#limits)) |
 
 ## Install the Mac app
 
@@ -145,6 +157,32 @@ Apple doesn't give other apps access to everything. These are **not** backed up:
 After a restore, created and modified dates and internal IDs are new, and completed reminders lose their repeat rule so they don't start repeating again.
 
 Real restores have been tested with both. The app's test covers repeating, timed, all-day, completed and duplicate reminders, notes, priorities, and timed, dated and location alerts. The script's test covered a repeating, timed reminder with notes, priority and an alert.
+
+## FAQ
+
+**Why does macOS say the app was "Not Opened"?**
+Apple hasn't checked it. That needs a paid Apple Developer membership, which this free project doesn't have. The warning doesn't mean macOS found something harmful. You can read the code and [build the app yourself](#build-it-yourself) instead.
+
+**Does anything leave my Mac?**
+The app and scripts don't upload anything. If you choose a folder that iCloud Drive, Dropbox or a similar service syncs, that service will upload the backups.
+
+**Are backups encrypted?**
+No. Anyone who can open the folder can read them, so choose a private folder or an encrypted drive. Values on lines such as `Password: ...` are blanked by default, but other private details aren't.
+
+**Can restoring change or delete my current reminders?**
+No. It only adds what's missing, after showing you what that is. You can also restore into separate lists.
+
+**What isn't backed up?**
+Tags, flags, sections, images, list groups and subtask links, because Apple doesn't give other apps access to them. See [Limits](#limits).
+
+**Will automatic backups run if the app is closed or my Mac is asleep?**
+The app can be closed. If your Mac is asleep or off, the backup runs after it's next awake and you're signed in.
+
+**Can I read my backups without this app?**
+Yes. They're ordinary JSON, CSV and calendar files. You can open the CSV in Numbers or Excel.
+
+**Does it work on iPhone or iPad?**
+No, it runs only on a Mac. It backs up every list that shows in Reminders on that Mac, including lists synced from your iPhone.
 
 ## Contributing
 
