@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 
 const site = "https://reminders-backup.mohansha.workers.dev/";
 const repo = "https://github.com/MohanSha/apple-reminders-backup-tool";
+const pages = { index: "index.html", "recover-deleted-reminders": "recover-deleted-reminders.html" };
 
 /** Data for search engines and a sitemap, made from the page itself so they always match what visitors read. */
 function seo(): Plugin {
@@ -12,11 +13,31 @@ function seo(): Plugin {
     html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   return {
     name: "seo",
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { path }) {
       const version = /VERSION = "([\d.]+)"/.exec(readFileSync("src/main.js", "utf8"))?.[1];
       const description = /<meta name="description" content="([^"]+)"/.exec(html)?.[1];
       const questions = [...html.matchAll(/<summary>(.*?)<\/summary>\s*<p>(.*?)<\/p>/gs)];
-      if (!version || !description || !questions.length) throw new Error("The page's version, description or questions weren't found.");
+      if (!version || !description) throw new Error(`${path}: the version or description wasn't found.`);
+      // The real download link, so the button works without JavaScript too.
+      html = html.replace(/(<a [^>]*data-download )href="[^"]+"/g, `$1href="${repo}/releases/download/v${version}/Reminders-Backup-${version}.dmg"`);
+      const add = (data: object) => ({
+        html,
+        tags: [{ tag: "script", attrs: { type: "application/ld+json" }, children: JSON.stringify(data).replace(/</g, "\\u003c"), injectTo: "head" as const }],
+      });
+      const author = { "@type": "Person", name: "Mohan Sha", url: "https://me.mohansha.workers.dev/", sameAs: "https://github.com/MohanSha" };
+      if (path.includes("recover-deleted-reminders")) {
+        return add({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: plain(/<h1>(.*?)<\/h1>/s.exec(html)?.[1] ?? ""),
+          description,
+          url: `${site}recover-deleted-reminders`,
+          image: `${site}img/og.png`,
+          dateModified: /<time datetime="([^"]+)"/.exec(html)?.[1],
+          author,
+        });
+      }
+      if (!questions.length) throw new Error("The questions weren't found.");
       const data = {
         "@context": "https://schema.org",
         "@graph": [
@@ -35,7 +56,7 @@ function seo(): Plugin {
             license: `${repo}/blob/main/LICENSE`,
             isAccessibleForFree: true,
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-            author: { "@type": "Person", name: "Mohan Sha", url: "https://me.mohansha.workers.dev/", sameAs: "https://github.com/MohanSha" },
+            author,
             sameAs: repo,
           },
           {
@@ -49,11 +70,15 @@ function seo(): Plugin {
           },
         ],
       };
-      return [{ tag: "script", attrs: { type: "application/ld+json" }, children: JSON.stringify(data).replace(/</g, "\\u003c"), injectTo: "head" }];
+      return add(data);
     },
     generateBundle() {
-      const changed = execSync("git log -1 --format=%cs -- index.html").toString().trim() || new Date().toISOString().slice(0, 10);
-      const source = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}</loc><lastmod>${changed}</lastmod></url>\n</urlset>\n`;
+      const today = new Date().toISOString().slice(0, 10);
+      const urls = Object.entries(pages).map(([name, file]) => {
+        const changed = execSync(`git log -1 --format=%cs -- ${file}`).toString().trim() || today;
+        return `  <url><loc>${site}${name === "index" ? "" : name}</loc><lastmod>${changed}</lastmod></url>\n`;
+      });
+      const source = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("")}</urlset>\n`;
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source });
     },
   };
@@ -64,6 +89,14 @@ function seo(): Plugin {
 export default defineConfig({
   plugins: [cloudflare(), seo()],
   build: {
-    rollupOptions: { output: { entryFileNames: "assets/[name].js", chunkFileNames: "assets/[name].js", assetFileNames: "assets/[name][extname]" } },
+    rollupOptions: {
+      input: pages,
+      output: {
+        entryFileNames: "assets/[name].js",
+        chunkFileNames: "assets/[name].js",
+        // Both pages share one style file, whatever Vite would call it.
+        assetFileNames: (file) => (file.names[0]?.endsWith(".css") ? "assets/index.css" : "assets/[name][extname]"),
+      },
+    },
   },
 });
