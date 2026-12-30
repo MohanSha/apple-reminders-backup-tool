@@ -31,7 +31,12 @@ This builds **Reminders Backup** and puts it in your Applications folder. The fi
 
 - Back up with one click, and look through or search earlier backups
 - Restore the lists you choose, after seeing what would be added
-- In Settings: light, dark or system appearance, backup folder, how many backups to keep, completed reminders and password blanking
+- Automatic backups: every week, or daily, monthly or a custom interval, even when the app is closed
+- In Settings: light, dark or system appearance, backup folder, schedule, how many backups to keep, completed reminders and password blanking
+
+The app keeps the newest 10 backups and **permanently deletes** older ones after each new backup. Change the number in Settings.
+
+For automatic backups, the app adds a background item that checks once an hour whether a backup is due. It appears in System Settings > General > Login Items. If a backup can't run, the app's main screen says why. Before you delete the app, set **Back up automatically** to **Off** to remove the item.
 
 The app is signed only for the Mac it was built on, so build it yourself instead of passing it on. After you rebuild it, macOS may ask for Reminders access again.
 
@@ -68,7 +73,7 @@ Backups are not encrypted, so choose a folder only you can open. If the folder i
 
 ### Run it on a schedule
 
-Use any scheduler that has access to Reminders and to the folder, with the same command. With `cron` or `launchd`, macOS may block access to Reminders, and that setup is untested.
+The Mac app has a schedule built in. For the script, use any scheduler that has access to Reminders and to the folder, with the same command. With `cron` or `launchd`, macOS may block access to Reminders, and that setup is untested.
 
 ## Restore with the script
 
@@ -107,7 +112,7 @@ Apple doesn't give other apps access to everything. These are **not** backed up:
 
 After a restore, created and modified dates and internal IDs are new, and completed reminders lose their repeat rule so they don't start repeating again.
 
-A real restore with the script has been tested with a repeating, timed reminder with notes, priority and an alert. Completed, all-day and location-alert reminders have only been tested in preview. The app uses the same restore logic, but so far it has only been tested in preview.
+Real restores have been tested with both. The app's test covers repeating, timed, all-day, completed and duplicate reminders, notes, priorities, and timed, dated and location alerts. The script's test covered a repeating, timed reminder with notes, priority and an alert.
 
 ## Contributing
 

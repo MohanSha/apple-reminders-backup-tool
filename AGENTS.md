@@ -15,7 +15,7 @@ This project holds code only. Backups are saved outside it.
 1. **Reminders on this Mac are someone's real data.** Never run `--apply`, or delete or edit reminders or lists, unless the user asks for it in that request.
 2. Backups stay local. Don't add uploading, syncing or Git steps to the scripts. Never commit a backup, or paste its contents into issues, logs or other services.
 3. Export must stay read-only. Restore must stay add-only, preview by default, with the typed `RESTORE` confirmation.
-4. Deleting old backups is permanent. Do it only with `--keep`, only after the new backup passed every check, and only for files this tool makes.
+4. Deleting old backups is permanent. Do it only with `--keep` (or the app's **Backups to keep**, 10 by default), only after the new backup passed every check, and only for files this tool makes.
 5. Changes to the JSON must stay readable by the restore script, including for old backups. Add optional keys rather than renaming.
 
 ## Checks after a change
@@ -44,6 +44,10 @@ X="app/build/testing/Reminders Backup.app/Contents/MacOS/RemindersBackup"
 "$X" --demo overview dark shot.png                    # Made-up data. Also: backup, restore, welcome, settings; light
 ```
 
+- `--schedule-test` checks when backups are due. `--scheduled` is what macOS runs every hour: it backs up if one is due, then quits.
+- `--agent-test <empty folder>` turns the background item on and off. The test app has no Reminders permission of its own there, so "doesn't have access" is the expected report.
+- The background item is a plain LaunchAgent. Don't move it to `SMAppService.agent`: without an Apple certificate, macOS stops starting it after every rebuild.
+- `--restore-test <empty folder> <picture>` does a real restore with a temporary list, then deletes that list. It changes Reminders, so ask the user first. The folder holds a full backup of real data, so delete it afterwards.
 - Compare the `--engine-test` backup with `export-reminders.swift --include-completed`. Lists and reminders must be identical.
 - Check every screen in light and dark. Use system colors and text styles. List colors are the only custom ones.
 - `--live <folder> <picture>` runs a real backup through the interface. Its picture shows real data, so never commit it.

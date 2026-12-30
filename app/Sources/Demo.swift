@@ -35,9 +35,27 @@ enum Demo {
       })
   }
 
-  /// --demo <overview|backup|restore|welcome|settings> <light|dark>
+  /// --demo <overview|problem|backup|restore|welcome|settings|custom> <light|dark>
   @MainActor static func start(_ model: AppModel) {
     if let i = args.firstIndex(of: "--live"), args.count > i + 2 { return live(model, args[i + 1], args[i + 2]) }
+    if let i = args.firstIndex(of: "--agent-test"), args.count > i + 1 {
+      model.folder = URL(fileURLWithPath: args[i + 1])
+      Task {
+        UserDefaults.standard.removeObject(forKey: Scheduled.problemKey)
+        await model.reload()
+        try? await Task.sleep(for: .seconds(8))
+        await model.reload()
+        print("background run reported:", model.scheduleProblem ?? "nothing", "| needs approval:", model.scheduleNeedsApproval, "| backups:", model.backups.count)
+        if !args.contains("--leave") { try? Scheduled.update(on: false) }
+        exit(0)
+      }
+      return
+    }
+    if let i = args.firstIndex(of: "--restore-test"), args.count > i + 2 {
+      NSApp.activate()
+      Task { await RestoreTest.run(model, URL(fileURLWithPath: args[i + 1]), args[i + 2]) }
+      return
+    }
     guard let i = args.firstIndex(of: "--demo"), args.count > i + 2 else { return }
     model.appearance = Appearance(rawValue: args[i + 2]) ?? .system
     let screen = args[i + 1]
@@ -46,10 +64,11 @@ enum Demo {
       let d = Date.now.addingTimeInterval(-86400 * Double(days))
       return Backup(url: URL(fileURLWithPath: "/tmp/demo/\(days)"), document: document(d, scale))
     }
-    model.loadDemo(backups, ready: screen != "welcome")
+    model.loadDemo(backups, ready: screen != "welcome", problem: screen == "problem" ? "The backup folder can’t be found. If it’s on an external drive, connect it." : nil)
+    if screen == "custom" { model.schedule.frequency = .custom }
     if screen == "backup" { model.selection = .backup(backups[0].id); model.selectedList = "L0" }
     if screen == "restore" { model.selection = .backup(backups[1].id); model.restoring = backups[1] }
-    if screen == "settings" { NSApp.windows.first?.contentViewController = NSHostingController(rootView: SettingsView().environment(model)) }
+    if screen == "settings" || screen == "custom" { NSApp.windows.first?.contentViewController = NSHostingController(rootView: SettingsView().environment(model)) }
     Task {
       try? await Task.sleep(for: .seconds(2))
       let main = NSApp.windows.first { $0.isVisible }
@@ -79,6 +98,32 @@ enum Demo {
       }
       exit(0)
     }
+  }
+
+  /// --schedule-test: checks when backups are due.
+  static func runScheduleTest() -> Bool {
+    guard args.contains("--schedule-test") else { return false }
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "Europe/London")!
+    let f = DateFormatter()
+    f.calendar = c; f.timeZone = c.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm"
+    func d(_ s: String) -> Date { f.date(from: s)! }
+    let cases: [(Schedule, String, String, Bool)] = [
+      (.init(), "2027-01-01 18:00", "2027-01-07 23:59", false), (.init(), "2027-01-01 18:00", "2027-01-08 00:00", true),
+      (.init(frequency: .off), "2020-01-01 00:00", "2027-01-01 00:00", false),
+      (.init(frequency: .daily), "2027-01-01 23:00", "2027-01-02 00:30", true), (.init(frequency: .daily), "2027-01-01 01:00", "2027-01-01 23:00", false),
+      (.init(frequency: .monthly), "2027-01-31 10:00", "2027-02-27 23:00", false), (.init(frequency: .monthly), "2027-01-31 10:00", "2027-02-28 00:00", true),
+      (.init(frequency: .custom, count: 3, unit: .days), "2027-03-26 10:00", "2027-03-28 23:30", false),  // Clocks change on the 28th.
+      (.init(frequency: .custom, count: 3, unit: .days), "2027-03-26 10:00", "2027-03-29 00:00", true),
+      (.init(frequency: .custom, count: 2, unit: .weeks), "2027-01-01 10:00", "2027-01-15 00:00", true),
+      (.init(frequency: .custom, count: 6, unit: .months), "2027-01-01 10:00", "2027-06-30 23:00", false),
+      (.init(frequency: .custom, count: 0, unit: .days), "2027-01-01 10:00", "2027-01-01 11:00", false),
+    ]
+    var bad = 0
+    for (i, x) in cases.enumerated() where x.0.isDue(last: d(x.1), now: d(x.2), calendar: c) != x.3 { bad += 1; print("FAIL case", i) }
+    if !Schedule().isDue(last: nil) { bad += 1; print("FAIL no backups yet") }
+    print(bad == 0 ? "schedule: \(cases.count + 1) passed" : "schedule: \(bad) FAILED")
+    exit(bad == 0 ? 0 : 1)
   }
 
   /// --engine-test <folder>: backs up twice, prunes, and previews. Never restores.

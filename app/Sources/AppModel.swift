@@ -32,7 +32,17 @@ final class AppModel {
       appearance.apply()
     }
   }
-  var keep: Int { didSet { UserDefaults.standard.set(keep, forKey: "keep") } }  // 0 keeps all.
+  var keep: Int { didSet { UserDefaults.standard.set(max(1, keep), forKey: "keep") } }
+  var schedule: Schedule {
+    didSet {
+      guard schedule != oldValue else { return }
+      schedule.save()
+      updateSchedule()
+    }
+  }
+  /// Why the last scheduled backup didn't happen.
+  private(set) var scheduleProblem: String?
+  private(set) var scheduleNeedsApproval = false
   var includeCompleted: Bool { didSet { UserDefaults.standard.set(includeCompleted, forKey: "includeCompleted") } }
   var blankPasswords: Bool { didSet { UserDefaults.standard.set(blankPasswords, forKey: "blankPasswords") } }
 
@@ -55,7 +65,8 @@ final class AppModel {
     let d = UserDefaults.standard
     folder = d.string(forKey: "folder").map { URL(fileURLWithPath: $0) }
     appearance = .saved
-    keep = d.integer(forKey: "keep")
+    keep = d.object(forKey: "keep") as? Int ?? Schedule.defaultKeep
+    schedule = .saved
     includeCompleted = d.bool(forKey: "includeCompleted")
     blankPasswords = d.object(forKey: "blankPasswords") as? Bool ?? true
     checkAccess()
@@ -83,6 +94,7 @@ final class AppModel {
       return
     }
     access = await engine.requestAccess() ? .granted : .denied
+    updateSchedule()
   }
 
   func chooseFolder() {
@@ -96,7 +108,12 @@ final class AppModel {
     guard p.runModal() == .OK, let url = p.url else { return }
     folder = url
     selection = .overview
-    Task { await reload() }
+    Task {
+      await reload()
+      // Pointing at an existing collection shouldn't cost the user most of it.
+      if backups.count > keep { keep = backups.count }
+      updateSchedule()
+    }
   }
 
   func reload() async {
@@ -108,6 +125,8 @@ final class AppModel {
     guard !demo, folder == self.folder else { return }  // The folder changed while this was reading.
     folderMissing = missing
     backups = found
+    scheduleProblem = UserDefaults.standard.string(forKey: Scheduled.problemKey)
+    updateSchedule()
     if case .backup(let id) = selection, !found.contains(where: { $0.id == id }) { selection = .overview }
   }
 
@@ -122,7 +141,7 @@ final class AppModel {
       errorMessage = "No open reminders were found, so nothing was saved. Check that Reminders is signed in and has finished syncing."
       return
     }
-    if let before = latest?.openCount, doc.openCount * 100 < before * 80 {
+    if let before = latest?.openCount, Files.isMuchSmaller(doc.openCount, than: before) {
       smallBackup = (doc, before)
       return
     }
@@ -143,14 +162,35 @@ final class AppModel {
     do {
       _ = try await Task.detached {
         let b = try Files.write(doc, to: folder)
-        if keep > 0 { Files.prune(folder, keep: keep) }
+        Files.prune(folder, keep: keep)
         return b
       }.value
+      UserDefaults.standard.removeObject(forKey: Scheduled.problemKey)
       await reload()
       completedRuns += 1
     } catch {
       errorMessage = error.localizedDescription
     }
+  }
+
+  // MARK: Schedule
+
+  var nextBackup: Date? { latest.flatMap { schedule.next(after: $0.date) } }
+
+  /// Starts only once a folder is chosen and access is allowed.
+  func updateSchedule() {
+    guard !demo else { return }
+    #if TESTING
+    guard CommandLine.arguments.contains("--agent-test") else { return }
+    #endif
+    if schedule.frequency == .off {
+      UserDefaults.standard.removeObject(forKey: Scheduled.problemKey)
+      scheduleProblem = nil
+    }
+    do { try Scheduled.update(on: isReady && schedule.frequency != .off) } catch {
+      scheduleProblem = "macOS couldn’t turn on automatic backups: \(error.localizedDescription)"
+    }
+    scheduleNeedsApproval = isReady && schedule.frequency != .off && Scheduled.needsApproval
   }
 
   // MARK: Managing backups
@@ -169,8 +209,11 @@ final class AppModel {
   }
 
   #if TESTING
-  func loadDemo(_ backups: [Backup], ready: Bool) {
+  func loadDemo(_ backups: [Backup], ready: Bool, problem: String? = nil) {
     demo = true
+    scheduleProblem = problem
+    schedule = Schedule()
+    keep = Schedule.defaultKeep
     self.backups = backups
     access = ready ? .granted : .unknown
     folder = ready ? URL(fileURLWithPath: NSHomeDirectory() + "/Backups/Reminders") : nil

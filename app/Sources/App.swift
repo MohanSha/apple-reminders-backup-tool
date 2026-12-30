@@ -43,6 +43,23 @@ struct RemindersBackupApp: App {
   }
 }
 
+/// A number you can type or step, kept within a range.
+private struct NumberField: View {
+  let title: String
+  @Binding var value: Int
+  let range: ClosedRange<Int>
+
+  var body: some View {
+    HStack(spacing: 4) {
+      TextField(title, value: $value, format: .number.grouping(.never))
+        .multilineTextAlignment(.trailing).textFieldStyle(.roundedBorder).frame(width: 52)
+      Stepper(title, value: $value, in: range)
+    }
+    .labelsHidden()
+    .onChange(of: value) { value = min(max(value, range.lowerBound), range.upperBound) }
+  }
+}
+
 struct SettingsView: View {
   @Environment(AppModel.self) private var model
 
@@ -62,13 +79,24 @@ struct SettingsView: View {
             Button("Change…", action: model.chooseFolder)
           }
         }
-        Picker("Keep", selection: $model.keep) {
-          Text("All backups").tag(0)
-          Divider()
-          ForEach([5, 12, 30], id: \.self) { Text("Newest \($0)").tag($0) }
+        Picker("Back up automatically", selection: $model.schedule.frequency) {
+          ForEach(Schedule.Frequency.allCases) { Text($0.title).tag($0) }
         }
+        if model.schedule.frequency == .custom {
+          LabeledContent("Repeat every") {
+            HStack {
+              NumberField(title: "Repeat every", value: $model.schedule.count, range: 1...365)
+              Picker("Unit", selection: $model.schedule.unit) {
+                ForEach(Schedule.Unit.allCases) { Text($0.rawValue).tag($0) }
+              }
+              .labelsHidden().fixedSize()
+            }
+          }
+        }
+        LabeledContent("Backups to keep") { NumberField(title: "Backups to keep", value: $model.keep, range: 1...999) }
       } footer: {
-        Text(model.keep == 0 ? "Older backups are never deleted." : "Older backups are permanently deleted after each new backup.")
+        Text("After each new backup, only the newest \(model.keep) are kept. Older ones are permanently deleted. Automatic backups run even when the app is closed, as long as your Mac is on and awake.")
+          .multilineTextAlignment(.leading)
           .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
       }
       Section {
@@ -88,8 +116,9 @@ struct SettingsView: View {
 @main
 enum Main {
   static func main() {
+    if Scheduled.runIfAsked() { return }
     #if TESTING
-    if Demo.runEngineTest() { return }
+    if Demo.runEngineTest() || Demo.runScheduleTest() { return }
     #endif
     RemindersBackupApp.main()
   }

@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 
 struct OverviewView: View {
@@ -58,6 +59,23 @@ struct OverviewView: View {
           .buttonStyle(.link).help("Show \(model.folder?.path(percentEncoded: false).abbreviatedPath ?? "") in Finder").disabled(model.folderMissing)
         Button("Change…", action: model.chooseFolder).controlSize(.small)
       }
+      scheduleStatus
+    }
+  }
+
+  @ViewBuilder private var scheduleStatus: some View {
+    if model.scheduleNeedsApproval {
+      HStack(spacing: 6) {
+        Label("Automatic backups need your approval.", systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
+        Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }.controlSize(.small)
+      }
+    } else if let problem = model.scheduleProblem {
+      Label("Automatic backup didn’t run. \(problem)", systemImage: "exclamationmark.triangle")
+        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    } else if model.schedule.frequency == .off {
+      Label("Automatic backups are off", systemImage: "clock").foregroundStyle(.secondary)
+    } else if let next = model.nextBackup {
+      Label("Next backup: \(next <= .now ? "within an hour" : next.formatted(date: .abbreviated, time: .omitted))", systemImage: "clock").foregroundStyle(.secondary)
     }
   }
 

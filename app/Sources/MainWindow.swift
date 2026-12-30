@@ -13,6 +13,9 @@ struct MainWindow: View {
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
       Task { await model.reload() }
     }
+    .onReceive(DistributedNotificationCenter.default().publisher(for: Scheduled.finished).receive(on: RunLoop.main)) { _ in
+      Task { await model.reload() }
+    }
     .sheet(item: $model.restoring) { RestoreSheet(backup: $0) }
     .alert("Backup Problem", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
       Button("Close", role: .cancel) {}
@@ -112,6 +115,8 @@ struct WelcomeView: View {
       .background(.background.secondary, in: .rect(cornerRadius: 12))
       .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.separator) }
       .frame(width: 460)
+      Text("Then it backs up every week and keeps the newest 10 backups. You can change this in Settings.")
+        .font(.callout).foregroundStyle(.secondary)
     }
     .padding(40)
     .frame(maxWidth: .infinity, maxHeight: .infinity)

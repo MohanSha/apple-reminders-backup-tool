@@ -71,6 +71,9 @@ enum Files {
     return Backup(url: target, document: doc)
   }
 
+  /// A large drop usually means Reminders is still syncing.
+  static func isMuchSmaller(_ open: Int, than before: Int) -> Bool { open * 100 < before * 80 }
+
   /// Permanently deletes the oldest backups. Only files this app makes are removed.
   static func prune(_ folder: URL, keep: Int) {
     let fm = FileManager.default

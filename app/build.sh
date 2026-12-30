@@ -17,7 +17,8 @@ app="$out/Reminders Backup.app"
 rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Info.plist "$app/Contents/"
 # A separate ID, so test runs never touch the real app's settings.
-[ "$out" = build ] || plutil -replace CFBundleIdentifier -string io.github.mohansha.reminders-backup.testing "$app/Contents/Info.plist"
+id=io.github.mohansha.reminders-backup; [ "$out" = build ] || id=$id.testing
+plutil -replace CFBundleIdentifier -string "$id" "$app/Contents/Info.plist"
 swiftc "${flags[@]}" -swift-version 5 -parse-as-library -target "$(uname -m)-apple-macos14.0" Sources/*.swift -o "$app/Contents/MacOS/RemindersBackup" &
 build=$!
 swift icon.swift "$out/AppIcon.iconset" && iconutil -c icns "$out/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
