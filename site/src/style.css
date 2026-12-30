@@ -120,6 +120,7 @@ main > section { max-width: 76rem; margin-inline: auto; padding-inline: var(--gu
 .tabs button:hover { background: color-mix(in srgb, var(--card) 55%, transparent); }
 .tabs button[aria-selected="true"] { background: var(--card); box-shadow: var(--shadow); }
 .shot { display: grid; place-items: center; aspect-ratio: 1880 / 1280; }
+.shot picture { display: grid; place-items: center; width: 100%; }
 .shot img { width: 100%; border-radius: 12px; filter: drop-shadow(0 22px 34px rgb(23 26 44 / 0.24)); }
 .shot[data-shot="settings"] img { width: 57%; }
 
