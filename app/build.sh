@@ -18,6 +18,7 @@ esac
 app="$out/Reminders Backup.app"
 rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Info.plist "$app/Contents/"
+cp ../LICENSE "$app/Contents/Resources/LICENSE.txt"  # The license asks that everyone who gets the app gets its terms.
 # A separate ID, so test runs never touch the real app's settings.
 id=io.github.mohansha.reminders-backup; [ "$out" != build/testing ] || id=$id.testing
 plutil -replace CFBundleIdentifier -string "$id" "$app/Contents/Info.plist"
