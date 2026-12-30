@@ -110,6 +110,18 @@ main > section { max-width: 76rem; margin-inline: auto; padding-inline: var(--gu
 .ribbon.wide { gap: 5px; height: 14px; margin: 0 0 3.5rem; }
 
 /* The app. */
+/* The video. It loads only when someone plays it. */
+.film { padding-top: clamp(6rem, 13vw, 10rem); }
+.play, .film video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: clamp(1.5rem, 3vw, 2.25rem); border-radius: 20px; background: #4a57c4; box-shadow: var(--shadow); }
+.film video { background: none; object-fit: cover; }
+.play { position: relative; overflow: hidden; }
+.play img { width: 100%; height: 100%; object-fit: cover; }
+.play span { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: 0.7rem; padding: 0.95rem 1.6rem 0.95rem 1.4rem; border-radius: 14px; background: #0b62e0; color: #fff; font-weight: 650; white-space: nowrap; transform: translate(-50%, -50%); box-shadow: 0 18px 44px -10px rgb(20 16 70 / 0.6); transition: scale 0.2s var(--ease); }
+.play span::before { content: ""; border-left: 0.85em solid; border-block: 0.52em solid transparent; }
+.play:hover span { scale: 1.04; }
+.play[aria-busy="true"] span { cursor: progress; }
+.film video:fullscreen { border-radius: 0; background: #000; object-fit: contain; }
+
 .app { padding-top: clamp(6rem, 13vw, 10rem); }
 .app h2 { max-width: 17ch; }
 .tour { display: grid; grid-template-columns: minmax(16rem, 0.62fr) minmax(0, 1.6fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin-top: clamp(2rem, 5vw, 3.5rem); }

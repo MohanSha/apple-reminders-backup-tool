@@ -103,6 +103,30 @@ tabs.forEach((tab, i) => {
 const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 addEventListener("load", () => tabs.slice(1).forEach((t) => (new Image().src = `/img/${t.dataset.shot}-${theme}.webp`)));
 
+// The video. Safari only plays a file it can request in parts, which mohansha.com doesn't pass on, so it's fetched whole.
+const play = document.querySelector(".play");
+play.addEventListener("click", async (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || play.ariaBusy === "true") return;
+  e.preventDefault();
+  const label = play.querySelector("span");
+  const video = Object.assign(document.createElement("video"), { controls: true, playsInline: true, tabIndex: -1 });
+  video.setAttribute("aria-label", "Reminders Backup in 20 seconds");
+  video.play().catch(() => {}); // Safari allows sound later only if playing was asked for during the click.
+  play.ariaBusy = "true";
+  label.textContent = "Loading…";
+  try {
+    const response = await fetch(play.href);
+    if (!response.ok) throw new Error(response.status);
+    video.src = URL.createObjectURL(await response.blob());
+    play.replaceWith(video);
+    video.focus({ preventScroll: true });
+    video.play().catch(() => {}); // If it's still not allowed, the controls are there.
+  } catch {
+    play.ariaBusy = "false";
+    label.textContent = "Couldn’t load. Try again";
+  }
+});
+
 // The message for AI agents.
 const copy = document.querySelector(".copy");
 const message = document.querySelector("#prompt");
