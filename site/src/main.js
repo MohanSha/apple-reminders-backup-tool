@@ -1,5 +1,5 @@
 // Change this with each release.
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 const REPO = "https://github.com/MohanSha/apple-reminders-backup-tool";
 for (const a of document.querySelectorAll("[data-download]")) a.href = `${REPO}/releases/download/v${VERSION}/Reminders-Backup-${VERSION}.dmg`;
 

@@ -5,6 +5,8 @@ import UserNotifications
 /// Made-up data for screenshots, and an engine check. Left out of normal builds.
 enum Demo {
   static let args = CommandLine.arguments
+  /// So only one row opens its restore question.
+  @MainActor static var didPick = false
   /// The backup limit each time the schedule was updated.
   @MainActor static var limitsAtSchedule: [Int] = []
 
@@ -49,7 +51,7 @@ enum Demo {
       })
   }
 
-  /// --demo <overview|problem|backup|restore|welcome|settings|custom|blocked|update|asks|hover> <light|dark>
+  /// --demo <overview|problem|backup|restore|welcome|settings|custom|blocked|update|asks|hover|pick|picked> <light|dark>
   @MainActor static func start(_ model: AppModel) {
     if let i = args.firstIndex(of: "--live"), args.count > i + 2 { return live(model, args[i + 1], args[i + 2]) }
     if let i = args.firstIndex(of: "--folder-test"), args.count > i + 1 {
@@ -96,11 +98,12 @@ enum Demo {
     model.loadDemo(backups, ready: screen != "welcome", problem: screen == "problem" ? "The backup folder can’t be found. If it’s on an external drive, connect it." : nil, blocked: screen == "blocked",
       update: screen == "update" ? "1.3.0" : nil, asks: screen == "asks")
     if screen == "custom" { model.schedule.frequency = .custom }
-    if screen == "backup" || screen == "hover" { model.selection = .backup(backups[0].id); model.selectedList = "L0" }
+    if ["backup", "hover", "pick", "picked"].contains(screen) { model.selection = .backup(backups[0].id); model.selectedList = "L0" }
     if screen == "restore" { model.selection = .backup(backups[1].id); model.restoring = backups[1] }
     if ["settings", "custom", "blocked"].contains(screen) { NSApp.windows.first?.contentViewController = NSHostingController(rootView: SettingsView().environment(model)) }
     Task {
       try? await Task.sleep(for: .seconds(2))
+      if screen == "picked" { print("clicked", RestoreTest.click("Restore")); try? await Task.sleep(for: .seconds(1.5)) }
       let main = NSApp.windows.first { $0.isVisible }
       print("WINDOW \((main?.attachedSheet ?? main)?.windowNumber ?? 0) \(main?.windowNumber ?? 0)")
       fflush(stdout)

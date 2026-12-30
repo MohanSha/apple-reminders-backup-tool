@@ -38,7 +38,7 @@ struct BackupDetail: View {
   }
 
   private func restore(_ p: Picked) async {
-    guard !model.demo else { return }
+    guard !model.demo else { result = "“\(p.reminder.title)” is back in “\(p.list.name)”."; return }
     isRestoring = true
     defer { isRestoring = false }
     do {
@@ -130,7 +130,14 @@ private struct ReminderRow: View {
     .contentShape(.rect)
     .onHover { isHovered = $0 }
     #if TESTING
-    .onAppear { if Demo.args.contains("hover"), reminder.title == "Renew home insurance" { isHovered = true } }
+    .onAppear {
+      guard reminder.title == "Renew home insurance" else { return }
+      if Demo.args.contains("hover") { isHovered = true }
+      if Demo.args.contains("pick") || Demo.args.contains("picked"), !Demo.didPick {
+        Demo.didPick = true
+        restore()
+      }
+    }
     #endif
     .contextMenu { Button("Restore This Reminder…", action: restore) }
     .padding(.vertical, 5)

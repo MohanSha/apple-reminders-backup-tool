@@ -6,7 +6,8 @@ Key facts:
 
 - Needs macOS 14 or later, on Apple silicon or Intel. The Intel version hasn't been tested on an Intel Mac. It doesn't run on iPhone or iPad, but it saves every list that syncs to the Mac.
 - It can only restore reminders that were in a backup made before they were deleted. For a deletion in the last 30 days with no backup, use Recently Deleted in Apple's Reminders app.
-- Restoring only adds what is missing, after a preview. It never edits or deletes current reminders.
+- Restoring only adds what is missing, after a preview or a confirmation. The user can restore whole lists or a single reminder. It never edits or deletes current reminders.
+- If the user turns it on, the app asks GitHub once a day whether a new version is out. It sends nothing about the user or their reminders, and makes no other network requests.
 - Each backup is a dated folder with JSON, CSV and .ics files, readable without the app. Backups aren't encrypted. Values on lines such as "Password: ..." are blanked by default.
 - By default it backs up open reminders every week and keeps the newest 10 backups. Older ones are permanently deleted. The schedule, limit and folder can be changed.
 - It saves lists, titles, notes, due dates, repeat schedules, priorities and alerts, including location alerts. It can't save tags, flags, sections, images, list groups or subtask links, because Apple doesn't give other apps access to them.

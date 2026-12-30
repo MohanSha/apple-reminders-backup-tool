@@ -218,6 +218,17 @@ enum RestoreTest {
     return w
   }
 
+  /// Clicks a dialog's button by its name. Works without the window being in front.
+  static func click(_ title: String) -> Bool {
+    func find(_ v: NSView) -> NSButton? {
+      if let b = v as? NSButton, b.title == title { return b }
+      return v.subviews.lazy.compactMap(find).first
+    }
+    guard let b = front?.contentView.flatMap(find) else { return false }
+    b.performClick(nil)
+    return true
+  }
+
   private static func pressReturn() {
     guard let w = front else { return }
     for type in [NSEvent.EventType.keyDown, .keyUp] {

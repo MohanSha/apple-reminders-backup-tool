@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (not released yet)
+## 1.2.0 (2026-12-30)
 
 - Restore a single reminder from any backup
 - Optional notice when a new version is out. The app asks first, and contacts nobody until you say yes.
