@@ -116,12 +116,14 @@ final class AppModel {
     p.message = "Choose where to save your backups."
     p.directoryURL = folder
     guard p.runModal() == .OK, let url = p.url else { return }
+    Task { await use(url) }
+  }
+
+  func use(_ url: URL) async {
     folder = url
     isNewFolder = true
     selection = .overview
-    Task {
-      await reload()
-    }
+    await reload()
   }
 
   func reload() async {
@@ -195,6 +197,7 @@ final class AppModel {
   func updateSchedule() {
     guard !demo else { return }
     #if TESTING
+    if folder != nil { Demo.limitsAtSchedule.append(keep) }
     guard CommandLine.arguments.contains("--agent-test") else { return }
     #endif
     if schedule.frequency == .off {

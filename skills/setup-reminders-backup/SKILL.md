@@ -70,12 +70,12 @@ Ask which way they'd like:
    open "$(curl -s "$api" | grep -o 'https://[^"]*\.dmg' | head -1)"
    ```
 
-3. Wait until the user says the download has finished. Then compare its checksum with the one for the `.dmg`. Put the version from `latest` in the file name, because an older download may still be there. Stop if they differ.
+3. Wait until the user says the download has finished. Then compare its checksum with the one for the `.dmg`. Stop if they differ.
 
    ```bash
    api=https://api.github.com/repos/MohanSha/apple-reminders-backup-tool/releases/latest
    curl -s "$api" | grep -oE '"(name|digest)": *"[^"]*"'
-   shasum -a 256 ~/Downloads/Reminders-Backup-1.1.0.dmg
+   shasum -a 256 ~/Downloads/"$(curl -s "$api" | grep -o 'Reminders-Backup-[^"/]*\.dmg' | head -1)"
    ```
 
 4. Open the disk image with `open`, then give the user these steps, which are also in its window:

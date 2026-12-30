@@ -5,6 +5,8 @@ import UserNotifications
 /// Made-up data for screenshots, and an engine check. Left out of normal builds.
 enum Demo {
   static let args = CommandLine.arguments
+  /// The backup limit each time the schedule was updated.
+  @MainActor static var limitsAtSchedule: [Int] = []
 
   static func rows(_ b: Backup) -> [RestoreRow] {
     b.document.lists.enumerated().map { i, l in
@@ -50,6 +52,15 @@ enum Demo {
   /// --demo <overview|problem|backup|restore|welcome|settings|custom|blocked> <light|dark>
   @MainActor static func start(_ model: AppModel) {
     if let i = args.firstIndex(of: "--live"), args.count > i + 2 { return live(model, args[i + 1], args[i + 2]) }
+    if let i = args.firstIndex(of: "--folder-test"), args.count > i + 1 {
+      Task {
+        limitsAtSchedule = []
+        await model.use(URL(fileURLWithPath: args[i + 1]))
+        print("found", model.backups.count, "limit when the schedule started", limitsAtSchedule.first ?? -1, "limit now", model.keep)
+        exit(0)
+      }
+      return
+    }
     if let i = args.firstIndex(of: "--agent-test"), args.count > i + 1 {
       model.folder = URL(fileURLWithPath: args[i + 1])
       Task {

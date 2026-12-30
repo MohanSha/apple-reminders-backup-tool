@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 (2026-12-30)
 
+- Choosing a folder that already holds more backups than your limit now raises the limit before the first automatic backup. Before, that backup could in rare cases have deleted down to the old limit.
 - Setup skill, so an AI agent can install the app and set it up
-- Choosing a folder that already holds many backups now raises the limit before the first automatic backup, not just after
 
 ## 1.1.0 (2026-12-30)
 
