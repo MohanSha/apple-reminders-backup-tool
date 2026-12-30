@@ -1,11 +1,13 @@
 # Apple Reminders Backup
 
+[![Latest release](https://img.shields.io/github/v/release/MohanSha/apple-reminders-backup-tool?label=release)](https://github.com/MohanSha/apple-reminders-backup-tool/releases/latest)
+[![Checks](https://github.com/MohanSha/apple-reminders-backup-tool/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/MohanSha/apple-reminders-backup-tool/actions/workflows/checks.yml)
+![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-blue)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Back up Apple Reminders to a folder on your Mac as plain JSON, CSV and calendar files, and restore them. Use the Mac app or the scripts: both make the same backups.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
-  <img src="docs/overview-light.png" alt="The app's overview: a ring made of list colors, the time of the last backup and a Back Up Now button" width="820">
-</picture>
+<img src="docs/demo.gif" alt="Demo: backing up with one click, looking through a list in the new backup, then restoring 18 missing reminders" width="820">
 
 - **Local only:** backups are saved where you choose, and nothing is ever uploaded
 - **Full detail:** lists, notes, due dates, repeat schedules, priorities and alerts, including location alerts
@@ -25,6 +27,27 @@ You need macOS 14 or later, on Apple silicon or Intel.
 If you'd rather not allow a downloaded app, [build it yourself](#build-it-yourself).
 
 ## What the app does
+
+<table>
+  <tr>
+    <td width="60%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/restore-dark.png">
+        <img src="docs/restore-light.png" alt="The restore window, listing how many reminders would be added to each list">
+      </picture>
+    </td>
+    <td width="40%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png">
+        <img src="docs/settings-light.png" alt="Settings: appearance, backup folder, schedule, number of backups to keep, completed reminders and passwords">
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td>See what would be added before you restore</td>
+    <td>Choose the schedule and how many backups to keep</td>
+  </tr>
+</table>
 
 - Back up with one click, and look through or search earlier backups
 - Restore the lists you choose, after seeing what would be added

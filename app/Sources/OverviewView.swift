@@ -84,7 +84,7 @@ struct OverviewView: View {
     guard let date = model.latest?.date else { return "Ready for Your First Backup" }
     if Calendar.current.isDateInToday(date) { return "Backed Up Today" }
     if Calendar.current.isDateInYesterday(date) { return "Backed Up Yesterday" }
-    return "Last Backed Up \(date.formatted(.relative(presentation: .named)))"
+    return "Last Backed Up \(date.formatted(.relative(presentation: .numeric)))"
   }
 
   private var detail: String {

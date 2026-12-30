@@ -209,6 +209,12 @@ final class AppModel {
   }
 
   #if TESTING
+  func demoState(working: Bool, backups: [Backup]) {
+    if isBackingUp && !working { completedRuns += 1 }
+    self.backups = backups
+    isBackingUp = working
+  }
+
   func loadDemo(_ backups: [Backup], ready: Bool, problem: String? = nil) {
     demo = true
     scheduleProblem = problem

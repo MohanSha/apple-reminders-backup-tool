@@ -23,11 +23,22 @@ enum Demo {
       ("Service the boiler", nil, "2027-03-15", "FREQ=MONTHLY;INTERVAL=6", 0), ("Measure the hallway", nil, nil, nil, 0),
       ("Call the electrician", "Ask about the outside socket", "2027-01-05T14:30:00", nil, 5),
     ]
+    let titles: [String: [String]] = [
+      "Work": ["Send the project update", "Book a room for the review", "Prepare the slides", "Reply to the design team", "File expenses", "Plan next week"],
+      "Groceries": ["Olive oil", "Oats", "Coffee beans", "Lemons", "Rice", "Yogurt", "Dish soap"],
+      "Travel": ["Book train tickets", "Check passport dates", "Reserve the hotel", "Buy a travel adapter", "Download offline maps", "Share the itinerary", "Pack chargers", "Check in online", "Order currency", "Print the tickets", "Water the plants before leaving"],
+      "Health": ["Book a dentist visit", "Refill the prescription", "Go for a run", "Stretch"],
+      "Garden": ["Prune the roses", "Plant tulip bulbs", "Clean the greenhouse", "Order seeds"],
+      "Books to Read": ["Middlemarch", "The Left Hand of Darkness", "Invisible Cities", "Beloved", "Dune", "Emma"],
+      "Birthdays": ["Sam", "Priya", "Alex", "Grandma", "Jo", "Lee"], "Car": ["Rotate the tires", "Renew the parking permit", "Check the oil"],
+      "Studio": ["Clean the brushes", "Order canvas", "Frame the prints", "Photograph new work"],
+    ]
     return BackupDocument(
       exportedAt: ISO8601DateFormatter().string(from: day), timeZone: "Europe/London", redactedValues: 0, includesCompleted: false,
       lists: lists.enumerated().map { i, l in
         ListRecord(name: l.0, id: "L\(i)", account: "iCloud", color: l.1, reminders: (0..<Int(Double(l.2) * scale)).map { n in
-          let s = samples[n % samples.count]
+          var s = samples[n % samples.count]
+          if let own = titles[l.0] { s.0 = own[n % own.count]; s.1 = nil }
           return ReminderRecord(
             id: "\(i)-\(n)", externalId: "", title: s.0, completed: false, priority: s.4, repeatRules: s.3.map { [$0] } ?? [], alarms: [],
             due: s.2, dueAllDay: s.2.map { !$0.contains("T") }, notes: s.1)
@@ -54,6 +65,12 @@ enum Demo {
     if let i = args.firstIndex(of: "--restore-test"), args.count > i + 2 {
       NSApp.activate()
       Task { await RestoreTest.run(model, URL(fileURLWithPath: args[i + 1]), args[i + 2]) }
+      return
+    }
+    if let i = args.firstIndex(of: "--media"), args.count > i + 1 {
+      NSApp.activate()
+      model.demo = true
+      Task { await DemoMedia.run(model, URL(fileURLWithPath: args[i + 1])) }
       return
     }
     guard let i = args.firstIndex(of: "--demo"), args.count > i + 2 else { return }

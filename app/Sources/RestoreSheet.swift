@@ -115,6 +115,7 @@ struct RestoreSheet: View {
     if model.demo {
       rows = Demo.rows(backup)
       chosen = Set(rows!.filter { $0.toAdd > 0 }.map(\.id))
+      if DemoMedia.showRestored { added = total }
       return
     }
     #endif
@@ -129,6 +130,7 @@ struct RestoreSheet: View {
   }
 
   private func restore() async {
+    guard !model.demo else { added = total; return }
     isRestoring = true
     defer { isRestoring = false }
     do {
